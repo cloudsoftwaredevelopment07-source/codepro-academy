@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getURL, getURLOrigin } from "@/lib/auth/get-url";
+import { getURL, getURLOrigin, originFromIncomingRequest } from "@/lib/auth/get-url";
 
 const ORIGINAL = { ...process.env };
 
@@ -30,5 +30,19 @@ describe("getURL", () => {
     delete process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL;
     delete process.env.NEXT_PUBLIC_VERCEL_URL;
     expect(getURL()).toBe("http://localhost:3000/");
+  });
+
+  it("usa el host reenviado de la petición para no cambiar de dominio", () => {
+    const origin = originFromIncomingRequest({
+      url: "https://codepro-academy-git-main.example/auth/callback",
+      headers: {
+        get(name: string) {
+          if (name === "x-forwarded-host") return "codepro-academy-eta.vercel.app";
+          if (name === "x-forwarded-proto") return "https";
+          return null;
+        },
+      },
+    });
+    expect(origin).toBe("https://codepro-academy-eta.vercel.app");
   });
 });

@@ -1,7 +1,7 @@
 import { DataIntegrityProof } from "@digitalbazaar/data-integrity";
 import { cryptosuite as eddsaRdfc2022CryptoSuite } from "@digitalbazaar/eddsa-rdfc-2022-cryptosuite";
 import jsigs from "jsonld-signatures";
-import { loadIssuerKeys } from "@/lib/credentials/keys";
+import { loadDemoIssuerKeys, loadIssuerKeys, type IssuerKeys } from "@/lib/credentials/keys";
 import { OB_CONTEXT, VC_CONTEXT } from "@/lib/credentials/ob3-builder";
 import credentialsV2 from "@/lib/credentials/contexts/credentials-v2.json";
 import obContext from "@/lib/credentials/contexts/ob-3.0.3.json";
@@ -22,8 +22,12 @@ async function documentLoader(url: string) {
     return { contextUrl: null, documentUrl: url, document: CONTEXTS[url] };
   }
 
-  const keys = await loadIssuerKeys();
-  if (!("error" in keys)) {
+  const configured = await loadIssuerKeys();
+  const keySets: IssuerKeys[] = [];
+  if (!("error" in configured)) keySets.push(configured);
+  keySets.push(await loadDemoIssuerKeys());
+
+  for (const keys of keySets) {
     if (url === keys.did) {
       const publicKey = await keys.keyPair.export({ publicKey: true, includeContext: true });
       return {
@@ -55,12 +59,10 @@ async function documentLoader(url: string) {
   throw new Error(`No se pudo cargar el documento JSON-LD: ${url}`);
 }
 
-export async function signCredential(
+async function signWithKeys(
   unsigned: Record<string, unknown>,
-): Promise<Record<string, unknown> | { error: string }> {
-  const keys = await loadIssuerKeys();
-  if ("error" in keys) return keys;
-
+  keys: IssuerKeys,
+): Promise<Record<string, unknown>> {
   const suite = new DataIntegrityProof({
     signer: keys.keyPair.signer(),
     cryptosuite: eddsaRdfc2022CryptoSuite,
@@ -71,6 +73,22 @@ export async function signCredential(
     purpose: new jsigs.purposes.AssertionProofPurpose(),
     documentLoader,
   });
+}
+
+export async function signCredential(
+  unsigned: Record<string, unknown>,
+): Promise<Record<string, unknown> | { error: string }> {
+  const keys = await loadIssuerKeys();
+  if ("error" in keys) return keys;
+  return signWithKeys(unsigned, keys);
+}
+
+export async function signDemoCredential(
+  unsigned: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const configured = await loadIssuerKeys();
+  const keys = "error" in configured ? await loadDemoIssuerKeys() : configured;
+  return signWithKeys(unsigned, keys);
 }
 
 export async function verifyCredentialSignature(

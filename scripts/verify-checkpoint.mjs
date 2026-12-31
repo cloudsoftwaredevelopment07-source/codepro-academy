@@ -143,6 +143,7 @@ function e2eSpecsForCompletedMilestones() {
   }
   if (["in_progress", "verified"].includes(milestoneStatus("E2"))) {
     specs.push("e2e/e2-learn.spec.ts");
+    specs.push("e2e/auth-learn.spec.ts");
   }
   if (["in_progress", "verified"].includes(milestoneStatus("E3"))) {
     specs.push("e2e/e3-editor.spec.ts");

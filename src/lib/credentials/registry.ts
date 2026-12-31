@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getURLOrigin } from "@/lib/auth/get-url";
 import { createEmptyBitstring, isRevoked } from "@/lib/credentials/bitstring";
-import { loadIssuerKeys } from "@/lib/credentials/keys";
+import { loadDemoIssuerKeys, loadIssuerKeys } from "@/lib/credentials/keys";
 import { buildUnsignedCredential } from "@/lib/credentials/ob3-builder";
-import { signCredential, verifyCredentialSignature } from "@/lib/credentials/signer";
+import { signDemoCredential, verifyCredentialSignature } from "@/lib/credentials/signer";
 import { getUpstashConfig } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Redis } from "@upstash/redis";
@@ -54,20 +54,9 @@ async function writeCache(code: string, value: PublicCredential): Promise<void> 
 async function buildDemoCredential(): Promise<PublicCredential> {
   if (demoCredential) return demoCredential;
 
-  const keys = await loadIssuerKeys();
+  const configuredKeys = await loadIssuerKeys();
+  const keys = "error" in configuredKeys ? await loadDemoIssuerKeys() : configuredKeys;
   const origin = getURLOrigin();
-  if ("error" in keys) {
-    demoCredential = {
-      verificationCode: "CP-DEMO-M0",
-      status: "not_found",
-      recipientName: null,
-      achievementName: null,
-      credential: null,
-      signatureValid: false,
-      revoked: false,
-    };
-    return demoCredential;
-  }
 
   const salt = randomBytes(8).toString("hex");
   const identityHash = `sha256$${createHash("sha256").update(`demo-student:${salt}`).digest("hex")}`;
@@ -109,19 +98,7 @@ async function buildDemoCredential(): Promise<PublicCredential> {
     statusListUrl: `${origin}api/credentials/status-list`,
   });
 
-  const signed = await signCredential(unsigned);
-  if ("error" in signed) {
-    demoCredential = {
-      verificationCode: "CP-DEMO-M0",
-      status: "not_found",
-      recipientName: null,
-      achievementName: null,
-      credential: null,
-      signatureValid: false,
-      revoked: false,
-    };
-    return demoCredential;
-  }
+  const signed = await signDemoCredential(unsigned);
 
   const verified = await verifyCredentialSignature(signed);
   demoCredential = {

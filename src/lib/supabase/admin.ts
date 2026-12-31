@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { getPublicSupabaseUrl, getSupabaseSecretKey } from "@/lib/env";
+import { getSupabaseSecretKey } from "@/lib/env";
+import { getPublicSupabaseUrl } from "@/lib/supabase/env";
 
 let adminClient: SupabaseClient | null = null;
 

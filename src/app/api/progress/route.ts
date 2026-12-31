@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isMissingRelationError } from "@/lib/auth/profile";
 import { getOptionalUser } from "@/lib/auth/require-user";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +14,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   const user = await getOptionalUser();
   if (!user) {
-    return NextResponse.json({ error: "Necesitas iniciar sesión." }, { status: 401 });
+    return NextResponse.json({ ok: true, persisted: "local" });
   }
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -24,12 +25,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, persisted: "local" });
   }
 
-  const { data: existing } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from("user_progress")
     .select("id")
     .eq("user_id", user.id)
     .eq("lesson_slug", parsed.data.lessonId)
     .maybeSingle();
+
+  if (readError && isMissingRelationError(readError)) {
+    return NextResponse.json({ ok: true, persisted: "local" });
+  }
 
   const payload = {
     user_id: user.id,
@@ -40,6 +45,9 @@ export async function POST(request: Request) {
     ? await supabase.from("user_progress").update(payload).eq("id", existing.id)
     : await supabase.from("user_progress").insert(payload);
   if (progressError) {
+    if (isMissingRelationError(progressError)) {
+      return NextResponse.json({ ok: true, persisted: "local" });
+    }
     return NextResponse.json({ error: "No se pudo guardar el progreso." }, { status: 500 });
   }
   return NextResponse.json({ ok: true, persisted: "supabase" });

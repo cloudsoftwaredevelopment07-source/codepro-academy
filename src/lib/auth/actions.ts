@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getURL } from "@/lib/auth/get-url";
+import { getRequestOrigin } from "@/lib/auth/get-url";
+import { safeInternalPath } from "@/lib/auth/safe-next";
 import {
   canCreateAutonomousAccount,
   emailPasswordSchema,
@@ -50,12 +51,12 @@ export async function registerAction(
   const supabase = await createClient();
   if (!supabase) return missingConfig();
 
-  const origin = getURL();
-  const { error } = await supabase.auth.signUp({
+  const origin = await getRequestOrigin();
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${origin}auth/callback?next=/dashboard`,
+      emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
       data: {
         full_name: parsed.data.fullName,
         birth_year: parsed.data.birthYear,
@@ -66,13 +67,19 @@ export async function registerAction(
   });
 
   if (error) {
-    return { error: "No pudimos crear la cuenta. Revisa el correo o intenta más tarde." };
+    return {
+      error: error.message || "No pudimos crear la cuenta. Revisa el correo o intenta más tarde.",
+    };
   }
 
-  return {
-    success:
-      "Cuenta creada. Revisa tu correo para confirmar el acceso y luego entra al panel.",
-  };
+  if (!data.session) {
+    return {
+      success:
+        "Cuenta creada. Revisa tu correo para confirmarla o inicia sesión con Google",
+    };
+  }
+
+  redirect("/dashboard");
 }
 
 export async function loginAction(
@@ -96,11 +103,10 @@ export async function loginAction(
   });
 
   if (error) {
-    return { error: "Correo o contraseña incorrectos." };
+    return { error: error.message || "Correo o contraseña incorrectos." };
   }
 
-  const next = String(formData.get("next") ?? "/dashboard");
-  redirect(next.startsWith("/") ? next : "/dashboard");
+  redirect(safeInternalPath(String(formData.get("next") ?? "/dashboard")));
 }
 
 export async function recoverAction(
@@ -115,13 +121,13 @@ export async function recoverAction(
   const supabase = await createClient();
   if (!supabase) return missingConfig();
 
-  const origin = getURL();
+  const origin = await getRequestOrigin();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${origin}auth/callback?next=/perfil`,
+    redirectTo: `${origin}/auth/callback?next=/perfil`,
   });
 
   if (error) {
-    return { error: "No pudimos enviar el correo de recuperación." };
+    return { error: error.message || "No pudimos enviar el correo de recuperación." };
   }
 
   return {
@@ -136,12 +142,12 @@ export async function signInWithGoogleAction(formData: FormData): Promise<void> 
     redirect("/login?error=config");
   }
 
-  const next = String(formData.get("next") ?? "/dashboard");
-  const origin = getURL();
+  const next = safeInternalPath(String(formData.get("next") ?? "/dashboard"));
+  const origin = await getRequestOrigin();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${origin}auth/callback?next=${encodeURIComponent(next.startsWith("/") ? next : "/dashboard")}`,
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
       scopes: "openid email profile",
       queryParams: {
         access_type: "offline",
@@ -151,7 +157,7 @@ export async function signInWithGoogleAction(formData: FormData): Promise<void> 
   });
 
   if (error || !data.url) {
-    redirect("/login?error=google");
+    redirect(`/login?error=${encodeURIComponent(error?.message ?? "google")}`);
   }
 
   redirect(data.url);

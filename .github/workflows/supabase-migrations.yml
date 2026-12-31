@@ -21,5 +21,9 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
         run: |
-          supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_PROJECT_ID" ]; then
+            echo "Faltan secretos de Supabase; se omite db push. Aplica supabase/APPLY_ALL_IDEMPOTENT.sql en el editor SQL."
+            exit 0
+          fi
+          supabase link --project-ref "$SUPABASE_PROJECT_ID"
           supabase db push --remote --yes
