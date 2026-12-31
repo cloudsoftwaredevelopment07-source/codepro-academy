@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Tone = "neutral" | "python" | "java" | "csharp" | "success" | "warning";
+type Tone = "neutral" | "python" | "java" | "csharp" | "success" | "warning" | "danger";
 
 const TONE_CLASSES: Record<Tone, string> = {
   neutral:
@@ -11,6 +11,7 @@ const TONE_CLASSES: Record<Tone, string> = {
   csharp: "border-purple-500/30 bg-purple-500/10 text-purple-300",
   success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   warning: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  danger: "border-red-500/30 bg-red-500/10 text-red-300",
 };
 
 export function Badge({

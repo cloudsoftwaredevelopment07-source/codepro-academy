@@ -39,6 +39,15 @@
 - Implementado calificador seguro `POST /api/submit` con lectura de pruebas ocultas solo en servidor (`SUPABASE_SECRET_KEY`), motor antitrampas (`cheat_detected` para `no_report` y `sys.exit`/`System.exit`/`Environment.Exit`), compuerta PRIMM Predict → Run y actualización automática de progreso.
 - `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 15/15 tests, build Next.js 16).
 
+## 2026-12-31 — H5 verificado
+
+- Migración idempotente `supabase/migrations/0004_credentials_privacy.sql` (`badge_templates`, `revocation_lists`, `issued_credentials`, RPC pública `get_public_credential`) y consolidación total en `supabase/APPLY_ALL_IDEMPOTENT.sql`.
+- Implementados `GET /.well-known/did.json` (`did:web` + clave pública Ed25519), `GET /api/credentials/status-list/[id]`, emisor JSON-LD Open Badges 3.0 / W3C VC 2.0 con contextos offline (`credentials/v2` → `ob/v3p0`), `validFrom`, `identityHash` SHA-256 con sal, alineación DigComp 3.0 / CS2023 / SFIA 9 (`PROG` N2+) y firma `eddsa-rdfc-2022`.
+- Implementados horneado PNG `iTXt` (`openbadgecredential`) en `GET /api/credentials/[code]/png`, certificado PDF con QR mediante `@react-pdf/renderer` (sin Puppeteer) en `GET /api/credentials/[code]/pdf` y enlace oficial para LinkedIn.
+- Implementados `/certificados` (billetera con progreso y emisión), `/verify/[code]` (verificación pública criptográfica), `/perfil/privacidad`, `GET /api/privacy/export` y `POST /api/privacy/delete-account` con opción de revocación.
+- Configurada PWA segura (`src/app/manifest.ts`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/sw.js` sin cachear respuestas privadas).
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 19/19 tests, build Next.js 16).
+
 
 
 
