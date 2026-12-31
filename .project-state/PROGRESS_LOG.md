@@ -24,3 +24,4 @@
 
 - El job `verify` falló porque `pnpm/action-setup` recibía `version: 10` y `package.json` ya declara `packageManager: pnpm@10.33.4`.
 - Se eliminó la versión duplicada del workflow para que CI use la versión fijada en el repositorio.
+- El segundo run falló en `tsc` porque `LayoutProps` solo existe tras generar `.next/types`. El layout ahora tipa `children` con `ReactNode` y `pnpm typecheck` ejecuta `next typegen` antes de `tsc`.
