@@ -1,16 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
-import { languageSchema } from "@/content/schemas";
 import { getOptionalUser } from "@/lib/auth/require-user";
 import { translateError } from "@/lib/errors/translator";
+import { executeBodySchema } from "@/lib/execution/execute-schema";
 import { OnlineCompilerProvider } from "@/lib/execution/online-compiler-provider";
 import { checkRateLimit } from "@/lib/rate-limit";
-
-const executeBodySchema = z.object({
-  language: languageSchema,
-  code: z.string().min(1, "El código no puede estar vacío.").max(25_000),
-  stdin: z.string().max(4_000).optional(),
-});
+import { sanitizeStudioPath } from "@/lib/studio/paths";
 
 export async function POST(request: NextRequest) {
   const user = await getOptionalUser();
@@ -52,21 +46,40 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "El motor remoto para Java 25 y C# 14 aún no tiene configurada la clave ONLINECOMPILER_API_KEY en el servidor. Puedes ejecutar Python 3.14 directamente en tu navegador sin configuración externa.",
+          "El motor remoto para Java 25 y C# 14 aún no tiene configurada la clave ONLINECOMPILER_API_KEY en el servidor. Puedes ejecutar proyectos multi-archivo de Python 3.14 directamente en tu navegador con Pyodide sin configuración externa.",
         unavailable: true,
       },
       { status: 503 },
     );
   }
 
-  const result = await provider.execute({
-    language: parsed.data.language,
-    code: parsed.data.code,
-    stdin: parsed.data.stdin ?? "",
-  });
+  const data = parsed.data;
+  const result =
+    "files" in data
+      ? await (() => {
+          const normalizedFiles = data.files.map((f) => ({
+            path: sanitizeStudioPath(f.path).normalized,
+            content: f.content,
+          }));
+          const normalizedEntry = sanitizeStudioPath(data.entryFile).normalized;
+          const entryCode =
+            normalizedFiles.find((f) => f.path === normalizedEntry)?.content ?? "";
+          return provider.execute({
+            language: data.language,
+            code: entryCode,
+            files: normalizedFiles,
+            entryFile: normalizedEntry,
+            stdin: data.stdin ?? "",
+          });
+        })()
+      : await provider.execute({
+          language: data.language,
+          code: data.code,
+          stdin: data.stdin ?? "",
+        });
 
   const pedagogicalError = result.stderr
-    ? translateError(result.stderr, parsed.data.language)
+    ? translateError(result.stderr, data.language)
     : null;
 
   return NextResponse.json({

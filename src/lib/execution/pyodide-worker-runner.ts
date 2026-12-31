@@ -1,11 +1,18 @@
 import type { Language } from "@/content/schemas";
 import type {
   CodeExecutionProvider,
+  ExecutionFile,
   ExecutionRequest,
   ExecutionResult,
 } from "@/lib/execution/types";
 
 const DEFAULT_HARD_TIMEOUT_MS = 10_000;
+const WORKER_BOOT_GUARD_MS = 30_000;
+
+interface WorkerMessagePayload extends Partial<ExecutionResult> {
+  id?: string;
+  phase?: "running";
+}
 
 export class PyodideWorkerRunner implements CodeExecutionProvider {
   readonly name = "pyodide-worker";
@@ -30,6 +37,23 @@ export class PyodideWorkerRunner implements CodeExecutionProvider {
     }
   }
 
+  async executeProject(params: {
+    files: ExecutionFile[];
+    entryFile: string;
+    stdin?: string;
+    timeoutMs?: number;
+  }): Promise<ExecutionResult> {
+    const entry = params.files.find((f) => f.path === params.entryFile);
+    return this.execute({
+      language: "python",
+      code: entry?.content ?? "",
+      files: params.files,
+      entryFile: params.entryFile,
+      stdin: params.stdin,
+      timeoutMs: params.timeoutMs,
+    });
+  }
+
   async execute(request: ExecutionRequest): Promise<ExecutionResult> {
     if (typeof Worker === "undefined") {
       return {
@@ -48,9 +72,22 @@ export class PyodideWorkerRunner implements CodeExecutionProvider {
     const startedAt = Date.now();
 
     return new Promise<ExecutionResult>((resolve) => {
-      const timer = setTimeout(() => {
+      let settled = false;
+      let runTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const finish = (res: ExecutionResult) => {
+        if (settled) return;
+        settled = true;
+        if (bootTimer) clearTimeout(bootTimer);
+        if (runTimer) clearTimeout(runTimer);
+        worker.removeEventListener("message", onMessage);
+        worker.removeEventListener("error", onError);
+        resolve(res);
+      };
+
+      const triggerHardTimeout = () => {
         this.terminate();
-        resolve({
+        finish({
           stdout: "",
           stderr: `TimeoutError: La ejecución excedió el límite de ${Math.round(timeoutMs / 1000)} segundos. Revisa si existe un bucle infinito en tu código.`,
           exitCode: 124,
@@ -58,14 +95,25 @@ export class PyodideWorkerRunner implements CodeExecutionProvider {
           timedOut: true,
           provider: "pyodide-worker",
         });
-      }, timeoutMs);
+      };
 
-      function onMessage(event: MessageEvent<ExecutionResult & { id?: string }>) {
+      const bootTimer = setTimeout(() => {
+        triggerHardTimeout();
+      }, Math.max(WORKER_BOOT_GUARD_MS, timeoutMs));
+
+      const onMessage = (event: MessageEvent<WorkerMessagePayload>) => {
         if (event.data?.id !== jobId) return;
-        clearTimeout(timer);
-        worker.removeEventListener("message", onMessage);
-        worker.removeEventListener("error", onError);
-        resolve({
+
+        // Inicia el reloj duro de 10s exactamente cuando el código Python comienza a ejecutarse
+        if (event.data.phase === "running") {
+          clearTimeout(bootTimer);
+          if (!runTimer) {
+            runTimer = setTimeout(triggerHardTimeout, timeoutMs);
+          }
+          return;
+        }
+
+        finish({
           stdout: event.data.stdout ?? "",
           stderr: event.data.stderr ?? "",
           exitCode: typeof event.data.exitCode === "number" ? event.data.exitCode : 0,
@@ -73,14 +121,11 @@ export class PyodideWorkerRunner implements CodeExecutionProvider {
           timedOut: Boolean(event.data.timedOut),
           provider: "pyodide-worker",
         });
-      }
+      };
 
       const onError = (err: ErrorEvent) => {
-        clearTimeout(timer);
-        worker.removeEventListener("message", onMessage);
-        worker.removeEventListener("error", onError);
         this.terminate();
-        resolve({
+        finish({
           stdout: "",
           stderr: err.message || "Error inesperado al cargar el entorno Python en el navegador.",
           exitCode: 1,
@@ -95,6 +140,8 @@ export class PyodideWorkerRunner implements CodeExecutionProvider {
       worker.postMessage({
         id: jobId,
         code: request.code,
+        files: request.files,
+        entryFile: request.entryFile,
         stdin: request.stdin ?? "",
       });
     });
