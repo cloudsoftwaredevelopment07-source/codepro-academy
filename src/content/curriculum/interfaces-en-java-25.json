@@ -1,0 +1,62 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [],
+  "subgoals": [],
+  "glossarySlugs": [
+    "interfaz",
+    "clase"
+  ],
+  "starterCode": {
+    "java": "interface Saludador {\n    String saludar();\n}\n\nclass SaludadorEs implements Saludador {\n    public String saludar() {\n        return \"Hola\";\n    }\n}\n\nvoid main() {\n    Saludador s = new SaludadorEs();\n    IO.println(s.saludar());\n}"
+  },
+  "id": "les-m6-1",
+  "moduleSlug": "m6-diseno-java",
+  "slug": "interfaces-en-java-25",
+  "title": "Interfaces y contratos en Java 25",
+  "primaryLanguage": "java",
+  "orderIndex": 1,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "Una interfaz es como el enchufe de la pared: promete una forma de conexión. El aparato concreto puede ser distinto mientras respete el contrato."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "En Java, una interfaz declara métodos que una clase se compromete a implementar. El resto del programa puede depender del contrato y no de un tipo concreto."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "Este diseño permite cambiar la implementación sin reescribir a quien la usa, una habilidad de diseño de software de nivel intermedio."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "Si Saludador declara saludar(), ¿qué debe hacer una clase que lo implemente?",
+      "language": "java",
+      "starterCode": "interface Saludador {\n    String saludar();\n}\n\nclass SaludadorEs implements Saludador {\n    public String saludar() {\n        return \"Hola\";\n    }\n}\n\nvoid main() {\n    Saludador s = new SaludadorEs();\n    IO.println(s.saludar());\n}"
+    },
+    "run": {
+      "instructions": "Ejecuta el programa Java y observa la llamada a través de la interfaz."
+    },
+    "investigate": {
+      "questions": [
+        "¿Por qué la variable s tiene tipo Saludador y no SaludadorEs?",
+        "¿Qué ocurre si falta saludar()?"
+      ]
+    },
+    "modify": {
+      "challenges": [
+        "Añade otra clase SaludadorEn que retorne Hello."
+      ]
+    },
+    "make": {
+      "prompt": "Define una interfaz Calculadora con sumar y una clase que la implemente."
+    }
+  }
+}

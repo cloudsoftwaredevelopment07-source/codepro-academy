@@ -1,0 +1,95 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [
+    {
+      "title": "Asignación y referencia",
+      "python": "a = [1]\nb = a\nb.append(2)",
+      "java": "var a = new ArrayList<Integer>();\nvar b = a;\nb.add(2);",
+      "csharp": "var a = new List<int>();\nvar b = a;\nb.Add(2);",
+      "note": "En los tres lenguajes, b = a no clona la colección: ambos nombres ven la misma mutación."
+    },
+    {
+      "title": "División /",
+      "python": "print(7 / 2)",
+      "java": "IO.println(7 / 2);",
+      "csharp": "Console.WriteLine(7 / 2);",
+      "note": "Python 3 produce 3.5. Java y C# producen 3 si ambos operandos son enteros."
+    },
+    {
+      "title": "Igualdad de texto",
+      "python": "print(\"sol\" == \"sol\")",
+      "java": "IO.println(\"sol\".equals(\"sol\"));",
+      "csharp": "Console.WriteLine(\"sol\" == \"sol\");",
+      "note": "No traduzcas == de Python a == de Java cuando compares cadenas."
+    },
+    {
+      "title": "Alcance de bloque",
+      "python": "if True:\n    x = 1\nprint(x)",
+      "java": "void main() {\n    if (true) {\n        int x = 1;\n    }\n}",
+      "csharp": "if (true) {\n    int x = 1;\n}",
+      "note": "En Python, x sigue visible después del if. En Java y C#, x muere al cerrar la llave."
+    }
+  ],
+  "subgoals": [],
+  "glossarySlugs": [
+    "referencia",
+    "lista",
+    "diccionario",
+    "alcance"
+  ],
+  "starterCode": {
+    "python": "print(7 / 2)",
+    "java": "void main() {\n    IO.println(7 / 2);\n    IO.println(7 / 2.0);\n}",
+    "csharp": "Console.WriteLine(7 / 2);\nConsole.WriteLine(7 / 2.0);"
+  },
+  "id": "les-m3-3",
+  "moduleSlug": "m3-puente-multilenguaje",
+  "slug": "laboratorio-falsos-amigos",
+  "title": "Laboratorio de falsos amigos en tres lenguajes",
+  "primaryLanguage": "multi",
+  "orderIndex": 3,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "Un falso amigo es una palabra o un símbolo que se parece entre idiomas pero no significa lo mismo. En programación ocurre con /, ==, las llaves y las colecciones."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "Asignar una lista en Python copia la referencia. En Java, ArrayList también se comparte por referencia. La división / y la igualdad de texto cambian según el lenguaje. El alcance en Python lo marca la indentación; en Java y C#, las llaves."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "Si detectas el falso amigo antes de traducir, evitas errores que el compilador a veces no ve, como un programa que compila pero calcula mal."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "Antes de ejecutar, predice el resultado de 7 / 2 en Python y en Java.",
+      "language": "python",
+      "starterCode": "print(7 / 2)"
+    },
+    "run": {
+      "instructions": "Ejecuta Python en el navegador y Java en el laboratorio remoto."
+    },
+    "investigate": {
+      "questions": [
+        "¿Qué falso amigo te haría creer que Java imprime 3.5?",
+        "¿Por qué equals es necesario en Java?"
+      ]
+    },
+    "modify": {
+      "challenges": [
+        "Reescribe la división Java para obtener 3.5 usando 7 / 2.0."
+      ]
+    },
+    "make": {
+      "prompt": "Entrega una tabla propia con tres falsos amigos y un ejemplo mínimo en cada lenguaje."
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [],
+  "subgoals": [],
+  "glossarySlugs": [
+    "prueba-unitaria",
+    "funcion"
+  ],
+  "starterCode": {
+    "python": "def doble(n):\n    return n * 2\n\nprint(doble(3) == 6)"
+  },
+  "id": "les-m5-1",
+  "moduleSlug": "m5-pruebas",
+  "slug": "primera-prueba-unitaria",
+  "title": "Primera prueba unitaria",
+  "primaryLanguage": "python",
+  "orderIndex": 1,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "Probar un programa es como revisar un vuelto: no basta con que la caja se abra; el número tiene que ser el correcto."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "Una prueba unitaria llama a una función con una entrada conocida y compara el retorno con el valor esperado. Un código de salida 0 no demuestra que las pruebas existan: hace falta un reporte con el conteo exacto de casos."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "pytest, JUnit 5 y xUnit cumplen el mismo papel en Python, Java y C#. El calificador de CodePro Academy exige ese reporte estructurado."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "Si doble retorna n * 2, ¿pasará la prueba assert doble(3) == 6?",
+      "language": "python",
+      "starterCode": "def doble(n):\n    return n * 2\n\nprint(doble(3) == 6)"
+    },
+    "run": {
+      "instructions": "Ejecuta y relaciona el booleano con una aserción de prueba."
+    },
+    "investigate": {
+      "questions": [
+        "¿Por qué una función que solo imprime dificulta la prueba?",
+        "¿Qué significa que falte el reporte de pruebas?"
+      ]
+    },
+    "modify": {
+      "challenges": [
+        "Añade un caso con cero y otro con un número negativo."
+      ]
+    },
+    "make": {
+      "prompt": "Escribe doble y una prueba que falle a propósito si alguien cambia el retorno por n + 2."
+    }
+  }
+}

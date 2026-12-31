@@ -1,0 +1,29 @@
+# Decisiones de arquitectura
+
+## 2026-12-31 — Next.js 16.5.3 con App Router y `src/`
+
+Se inicializó con `create-next-app@16.5.3`. Se desactiva `cacheComponents` en esta academia autenticada para evitar shells estáticos que lean cookies de sesión de forma incorrecta; las páginas privadas son dinámicas y verifican usuario en servidor.
+
+## 2026-12-31 — Puente de variables Vite → Next
+
+`next.config.ts` copia `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` hacia `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` cuando estas últimas no existen. La app nunca lee el prefijo `VITE_`.
+
+## 2026-12-31 — `user_progress` preexistente
+
+La migración E1 crea `public.user_progress` si no existe y, si ya existe, añade columnas curriculares con `ADD COLUMN IF NOT EXISTS`, índice B-tree en `user_id` y políticas RLS idempotentes. No se borra la tabla manual del propietario.
+
+## 2026-12-31 — Serwist sobre Turbopack
+
+PWA con `@serwist/turbopack` y ruta `/serwist/sw.js`, compatible con el bundler por defecto de Next.js 16. El service worker no cachea respuestas autenticadas ni mutaciones.
+
+## 2026-12-31 — Firma OB3
+
+Se usa `jsonld-signatures` + `@digitalbazaar/eddsa-rdfc-2022-cryptosuite` para `eddsa-rdfc-2022` real, con contextos OB 3.0.3 y VC 2.0.
+
+## 2026-12-31 — Modo demostración sin Supabase
+
+Si faltan las variables públicas de Supabase, `requireUser` abre una sesión local de demostración para que el currículo, el laboratorio y Playwright sigan funcionando. Con Supabase configurado, las rutas privadas exigen sesión real.
+
+## 2026-12-31 — ESLint 9
+
+`eslint-config-next@16.5.3` declara peers de ESLint 9. Se fija ESLint 9 para que `pnpm lint` sea ejecutable.

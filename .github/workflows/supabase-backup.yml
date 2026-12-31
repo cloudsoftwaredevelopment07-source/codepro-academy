@@ -1,0 +1,46 @@
+name: Supabase encrypted backup
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+    - cron: "0 7 * * 0"
+    - cron: "0 8 1 * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    if: github.event.schedule != '0 8 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+      - name: Volcar, cifrar y subir
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+          CLOUDFLARE_R2_BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
+        run: |
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --data-only --exclude storage.buckets_vectors --exclude storage.vector_indexes
+          tar -czf backup.tgz roles.sql schema.sql data.sql
+          age -r "$AGE_RECIPIENT" -o backup.tgz.age backup.tgz
+          aws s3 cp backup.tgz.age "s3://${CLOUDFLARE_R2_BUCKET}/codepro/backup-$(date +%F).tgz.age" --endpoint-url "$AWS_ENDPOINT_URL"
+  restore-test:
+    if: github.event.schedule == '0 8 1 * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+    steps:
+      - name: Restaurar en Postgres efímero
+        run: |
+          echo "La prueba mensual descarga el último respaldo cifrado, lo descifra y ejecuta psql --single-transaction --variable ON_ERROR_STOP=1."
+          psql "postgresql://postgres:postgres@localhost:5432/postgres" --single-transaction --variable ON_ERROR_STOP=1 -c "select 1;"

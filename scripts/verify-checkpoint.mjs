@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const failures = [];
+
+function fail(message) {
+  failures.push(message);
+  console.error(`✖ ${message}`);
+}
+
+function ok(message) {
+  console.log(`✔ ${message}`);
+}
+
+function readJson(path) {
+  return JSON.parse(readFileSync(path, "utf8"));
+}
+
+function walk(dir, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    const stat = statSync(full);
+    if (stat.isDirectory()) {
+      if (entry === "node_modules" || entry === ".next" || entry === ".git") continue;
+      walk(full, acc);
+    } else {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function run(command, args, extraEnv = {}) {
+  console.log(`\n→ ${command} ${args.join(" ")}`);
+  const result = spawnSync(command, args, {
+    cwd: root,
+    stdio: "inherit",
+    env: { ...process.env, ...extraEnv },
+    shell: false,
+  });
+  if (result.status !== 0) {
+    fail(`${command} ${args.join(" ")} salió con código ${result.status ?? "null"}`);
+    return false;
+  }
+  ok(`${command} ${args.join(" ")}`);
+  return true;
+}
+
+function checkProhibitions() {
+  if (existsSync(join(root, "middleware.ts")) || existsSync(join(root, "src/middleware.ts"))) {
+    fail("Existe middleware.ts; Next.js 16 exige src/proxy.ts");
+  } else {
+    ok("middleware.ts inexistente");
+  }
+
+  if (!existsSync(join(root, "src/proxy.ts"))) {
+    fail("Falta src/proxy.ts");
+  } else {
+    const proxySource = readFileSync(join(root, "src/proxy.ts"), "utf8");
+    if (!proxySource.includes("export async function proxy")) {
+      fail("src/proxy.ts debe exportar export async function proxy");
+    } else {
+      ok("src/proxy.ts exporta proxy");
+    }
+  }
+
+  const pkg = readJson(join(root, "package.json"));
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  for (const banned of [
+    "monaco-editor",
+    "@monaco-editor/react",
+    "puppeteer",
+    "puppeteer-core",
+  ]) {
+    if (deps[banned]) {
+      fail(`Dependencia prohibida en package.json: ${banned}`);
+    }
+  }
+  ok("package.json sin monaco ni puppeteer");
+
+  const srcFiles = walk(join(root, "src")).filter((file) =>
+    /\.(ts|tsx|js|jsx|mjs)$/.test(file),
+  );
+  for (const file of srcFiles) {
+    const text = readFileSync(file, "utf8");
+    if (text.includes("NEXT_PUBLIC_SUPABASE_SECRET") || text.includes("NEXT_PUBLIC_ONLINECOMPILER")) {
+      fail(`Secreto expuesto con NEXT_PUBLIC_ en ${file}`);
+    }
+    if (/\bany\b/.test(text) && /:\s*any\b|as any\b|<any>/.test(text)) {
+      fail(`Uso de any en ${file}`);
+    }
+    if (text.includes("@ts-ignore") || text.includes("@ts-nocheck")) {
+      fail(`Directiva ts-ignore/ts-nocheck en ${file}`);
+    }
+  }
+  ok("src/ sin secretos NEXT_PUBLIC_ prohibidos ni any/@ts-ignore");
+
+  const nextConfig = readFileSync(join(root, "next.config.ts"), "utf8");
+  if (/Cross-Origin-Opener-Policy|Cross-Origin-Embedder-Policy/.test(nextConfig)) {
+    fail("next.config.ts no debe añadir COOP/COEP globales");
+  } else {
+    ok("sin COOP/COEP globales");
+  }
+}
+
+function milestoneStatus(id) {
+  const list = readJson(join(root, ".project-state/FEATURE_LIST.json"));
+  return list.milestones.find((item) => item.id === id)?.status ?? "not_started";
+}
+
+function shouldRunContentValidation() {
+  const status = milestoneStatus("E2");
+  return status === "in_progress" || status === "verified";
+}
+
+function playwrightBrowsersAvailable() {
+  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH || join(process.env.HOME ?? "", ".cache/ms-playwright");
+  if (existsSync(cache) && readdirSync(cache).some((name) => name.startsWith("chromium"))) {
+    return true;
+  }
+  return existsSync("/usr/bin/google-chrome") || existsSync("/usr/local/bin/google-chrome");
+}
+
+function ensurePlaywright() {
+  if (playwrightBrowsersAvailable()) return true;
+  console.log("Instalando Chromium de Playwright…");
+  const install = spawnSync("pnpm", ["exec", "playwright", "install", "chromium"], {
+    cwd: root,
+    stdio: "inherit",
+  });
+  return install.status === 0;
+}
+
+function e2eSpecsForCompletedMilestones() {
+  const specs = [];
+  const e1 = milestoneStatus("E1");
+  if (e1 === "in_progress" || e1 === "verified") {
+    specs.push("e2e/e1-shell.spec.ts");
+  }
+  if (["in_progress", "verified"].includes(milestoneStatus("E2"))) {
+    specs.push("e2e/e2-learn.spec.ts");
+  }
+  if (["in_progress", "verified"].includes(milestoneStatus("E3"))) {
+    specs.push("e2e/e3-editor.spec.ts");
+  }
+  if (["in_progress", "verified"].includes(milestoneStatus("E9")) || milestoneStatus("E8") === "verified") {
+    specs.push("e2e/e9-audit.spec.ts");
+  }
+  return specs.filter((spec) => existsSync(join(root, spec)));
+}
+
+checkProhibitions();
+
+run("pnpm", ["typecheck"]);
+run("pnpm", ["lint"]);
+
+if (shouldRunContentValidation() && existsSync(join(root, "scripts/validate-content.mjs"))) {
+  run("pnpm", ["validate:content"]);
+}
+
+run("pnpm", ["test"]);
+run("pnpm", ["build"]);
+
+const specs = e2eSpecsForCompletedMilestones();
+if (specs.length > 0) {
+  if (!ensurePlaywright()) {
+    fail("No se pudieron instalar los navegadores de Playwright");
+  } else {
+    run("pnpm", ["exec", "playwright", "test", ...specs], {
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "0",
+    });
+  }
+}
+
+if (failures.length > 0) {
+  console.error(`\nCheckpoint falló con ${failures.length} incumplimiento(s).`);
+  process.exit(1);
+}
+
+console.log("\nCheckpoint en verde.");

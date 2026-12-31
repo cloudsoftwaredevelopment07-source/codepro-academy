@@ -1,0 +1,63 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [],
+  "subgoals": [],
+  "glossarySlugs": [
+    "clase",
+    "objeto",
+    "encapsulacion"
+  ],
+  "starterCode": {
+    "python": "class Cuenta:\n    def __init__(self, saldo):\n        self.saldo = saldo\n    def depositar(self, monto):\n        self.saldo += monto\n\ncuenta = Cuenta(10)\ncuenta.depositar(5)\nprint(cuenta.saldo)"
+  },
+  "id": "les-m4-1",
+  "moduleSlug": "m4-objetos",
+  "slug": "clases-y-objetos",
+  "title": "Clases, objetos y encapsulación",
+  "primaryLanguage": "python",
+  "orderIndex": 1,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "Una clase es el molde de una galleta; el objeto es la galleta concreta. Puedes hornear muchas galletas con el mismo molde."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "La clase define atributos y métodos. El objeto guarda su propio estado. Encapsular significa ofrecer operaciones claras y no dejar que cualquier parte del programa altere el estado interno sin control."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "Java y C# hacen esta idea más visible con modificadores de acceso. El diseño, sin embargo, empieza igual: qué sabe el objeto y qué puede hacer."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "¿Qué imprimirá cuenta.saldo después de depositar?",
+      "language": "python",
+      "starterCode": "class Cuenta:\n    def __init__(self, saldo):\n        self.saldo = saldo\n    def depositar(self, monto):\n        self.saldo += monto\n\ncuenta = Cuenta(10)\ncuenta.depositar(5)\nprint(cuenta.saldo)"
+    },
+    "run": {
+      "instructions": "Ejecuta y relaciona el objeto con su estado."
+    },
+    "investigate": {
+      "questions": [
+        "¿Cuántos objetos Cuenta existen?",
+        "¿self apunta a la clase o al objeto?"
+      ]
+    },
+    "modify": {
+      "challenges": [
+        "Añade un método retirar que no permita saldo negativo."
+      ]
+    },
+    "make": {
+      "prompt": "Crea una clase Estudiante con nombre y un método presentarse que retorne un texto."
+    }
+  }
+}
