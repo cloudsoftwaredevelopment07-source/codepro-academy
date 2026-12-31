@@ -466,10 +466,10 @@ export function LessonViewer({
         }}
       />
 
-      {/* Footer persistente de navegación secuencial */}
+      {/* Footer persistente de navegación secuencial (fijo en laptop, flujo claro en móvil sin tapar controles) */}
       <footer
         data-testid="lesson-nav-footer"
-        className="sticky bottom-12 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-4 py-3 backdrop-blur-md lg:bottom-0 lg:px-6"
+        className="z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-4 py-3 backdrop-blur-md lg:sticky lg:bottom-0 lg:px-6"
       >
         <div>
           {prevHref ? (

@@ -48,6 +48,13 @@
 - Configurada PWA segura (`src/app/manifest.ts`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/sw.js` sin cachear respuestas privadas).
 - `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 19/19 tests, build Next.js 16).
 
+## 2026-12-31 — H6 verificado
+
+- Creado workflow CI `.github/workflows/ci.yml` (`pnpm verify:checkpoint` + Playwright E2E multi-dispositivo).
+- Creada y ejecutada suite Playwright E2E real `e2e/codepro-audit.spec.ts` sobre servidor compilado (`pnpm build && pnpm start`) en `laptop-1280` (`1280×800`), `tablet-768` (`768×1024`), `mobile-375` (`375×812`) y `mobile-320` (`320×568`): 28/28 pruebas en verde (0 fallos, 0 omitidas).
+- Detectado y corregido durante E2E móvil: desbordamiento en columnas de grid sin `min-w-0` dentro de `<ParsonsExercise>` y superposición del footer sticky sobre la barra inferior fija en pantallas `< 768px`.
+- Verificados explícitamente los 7 requisitos obligatorios: Landing interactiva sin errores de consola, separación limpia `/registro` vs `/login`, sidebar bidireccional (`264px` ↔ `64px`, `Ctrl+B` y drawer móvil), ausencia total de `"Guardar progreso en este dispositivo"`, navegación secuencial de lecciones, CodeMirror 6 + Parsons + Glosario sin scroll horizontal en `320px`, y verificación OB 3.0 `/verify/[code]` + PDF con QR + prohibiciones técnicas.
+
 
 
 

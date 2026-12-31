@@ -494,9 +494,9 @@ export function CodeWorkspace({
       </div>
 
       {/* Layout móvil / tablet */}
-      <div className="flex-1 lg:hidden">
+      <div className="min-w-0 max-w-full flex-1 overflow-x-hidden lg:hidden">
         {mobileTab === "theory" ? (
-          <div className="p-4">{theoryPanel}</div>
+          <div className="min-w-0 p-4">{theoryPanel}</div>
         ) : mobileTab === "code" ? (
           <div className="flex flex-col">
             {editorToolbar}

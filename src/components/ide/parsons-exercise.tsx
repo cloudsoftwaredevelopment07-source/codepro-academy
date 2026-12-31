@@ -177,10 +177,10 @@ export function ParsonsExercise({ problem }: { problem: ParsonsProblem }) {
   return (
     <section
       data-testid="parsons-exercise"
-      className="space-y-4 rounded-2xl border border-purple-500/30 bg-[var(--bg-surface)] p-4 sm:p-5"
+      className="min-w-0 space-y-4 overflow-hidden rounded-2xl border border-purple-500/30 bg-[var(--bg-surface)] p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-400">
             Problema de Parsons interactivo
           </p>
@@ -195,9 +195,9 @@ export function ParsonsExercise({ problem }: { problem: ParsonsProblem }) {
         </Button>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-2">
         {/* Banco de bloques disponibles */}
-        <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3">
+        <div className="min-w-0 space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Bloques disponibles ({pool.length})
           </p>
@@ -206,13 +206,13 @@ export function ParsonsExercise({ problem }: { problem: ParsonsProblem }) {
               Todos los bloques fueron movidos al área de solución.
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="min-w-0 space-y-2">
               {pool.map((block) => (
                 <li
                   key={block.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2"
+                  className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2"
                 >
-                  <code className="overflow-x-auto font-mono text-xs text-zinc-100">
+                  <code className="min-w-0 flex-1 overflow-x-auto break-words font-mono text-xs text-zinc-100">
                     {block.code}
                   </code>
                   <Button
@@ -233,8 +233,8 @@ export function ParsonsExercise({ problem }: { problem: ParsonsProblem }) {
         </div>
 
         {/* Área de solución ordenable e indentable */}
-        <div className="space-y-2 rounded-xl border border-blue-500/25 bg-[#0b0d13] p-3">
-          <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 space-y-2 rounded-xl border border-blue-500/25 bg-[#0b0d13] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-300">
               Tu algoritmo ({solution.length})
             </p>
@@ -248,7 +248,7 @@ export function ParsonsExercise({ problem }: { problem: ParsonsProblem }) {
               Agrega bloques desde la izquierda para armar el algoritmo en orden.
             </p>
           ) : (
-            <ol className="space-y-2" data-testid="parsons-solution-list">
+            <ol className="min-w-0 space-y-2" data-testid="parsons-solution-list">
               {solution.map((item, idx) => (
                 <li
                   key={item.block.id}
@@ -258,20 +258,20 @@ export function ParsonsExercise({ problem }: { problem: ParsonsProblem }) {
                   onDragStart={(e) => handleDragStart(e, idx)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => handleDrop(e, idx)}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   <div
                     className="flex min-w-0 flex-1 items-center gap-2"
-                    style={{ paddingLeft: `${item.indent * 18}px` }}
+                    style={{ paddingLeft: `${item.indent * 12}px` }}
                   >
                     <GripVertical
                       className="h-4 w-4 shrink-0 cursor-grab text-[var(--text-muted)]"
                       aria-hidden="true"
                     />
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
                       L{idx + 1}·I{item.indent}
                     </span>
-                    <code className="truncate font-mono text-xs text-zinc-100">
+                    <code className="min-w-0 break-words font-mono text-xs text-zinc-100">
                       {item.block.code}
                     </code>
                   </div>

@@ -1,8 +1,8 @@
 {
   "project": "CodePro Academy",
   "version": "2.0.0",
-  "updatedAt": "2026-12-31T20:11:00.000Z",
-  "currentMilestone": "H6",
+  "updatedAt": "2026-12-31T20:18:00.000Z",
+  "currentMilestone": "COMPLETED",
   "milestones": [
     {
       "id": "H1",
@@ -72,7 +72,7 @@
     {
       "id": "H6",
       "title": "Auditoría Automatizada Integral (Laptop + Móvil), CI/CD y Despliegue a Vercel",
-      "status": "in_progress",
+      "status": "verified",
       "dependsOn": ["H5"],
       "dod": [
         ".github/workflows/ci.yml con typecheck, lint, validate:content, test, build y Playwright",
