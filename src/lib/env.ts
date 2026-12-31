@@ -1,16 +1,12 @@
+import {
+  getPublicSupabasePublishableKey,
+  getPublicSupabaseUrl,
+  isSupabaseConfigured,
+} from "@/lib/supabase/env";
+
 export type ServiceStatus = "configured" | "missing_env";
 
-export function getPublicSupabaseUrl(): string {
-  return process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-}
-
-export function getPublicSupabasePublishableKey(): string {
-  return process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
-}
-
-export function isSupabaseConfigured(): boolean {
-  return getPublicSupabaseUrl().length > 0 && getPublicSupabasePublishableKey().length > 0;
-}
+export { getPublicSupabasePublishableKey, getPublicSupabaseUrl, isSupabaseConfigured };
 
 export function getSupabaseSecretKey(): string | undefined {
   const value = process.env.SUPABASE_SECRET_KEY;

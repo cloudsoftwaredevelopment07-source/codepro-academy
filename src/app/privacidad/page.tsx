@@ -1,83 +1,71 @@
-import { PublicHeader } from "@/components/layout/public-header";
+import Link from "next/link";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/brand/logo";
 
 export const metadata = {
-  title: "Política de privacidad",
+  title: "Política de Privacidad",
 };
 
-export default function PrivacyPage() {
+export default function PrivacidadPage() {
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <PublicHeader />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <h1 className="text-3xl font-bold">Política de privacidad</h1>
-        <p className="mt-3 text-slate-700">
-          Esta política explica cómo CodePro Academy trata datos personales conforme
-          a la Ley 787 de Protección de Datos Personales de Nicaragua, el Reglamento
-          General de Protección de Datos (GDPR) y la COPPA de Estados Unidos cuando
-          resulte aplicable.
+    <main className="mx-auto max-w-3xl space-y-8 px-5 py-12">
+      <div className="flex items-center justify-between">
+        <Link href="/">
+          <BrandLogo />
+        </Link>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 hover:text-blue-300"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Volver al inicio
+        </Link>
+      </div>
+
+      <article className="space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          Cumplimiento Ley 787 (Nicaragua) · GDPR (UE) · COPPA
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Política de Privacidad y Protección de Datos
+        </h1>
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          En CodePro Academy recolectamos únicamente los datos mínimos necesarios para autenticar tu
+          cuenta, sincronizar tu avance académico en la nube y emitir credenciales verificables Open
+          Badges 3.0 bajo control exclusivo del estudiante.
         </p>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Responsable</h2>
-          <p className="text-slate-700">
-            El responsable del tratamiento es CodePro Academy. Para ejercer derechos
-            escribe desde el panel de privacidad de tu perfil o al correo de soporte
-            publicado en el despliegue de producción.
+
+        <section className="space-y-2">
+          <h2 className="text-base font-semibold">1. Datos tratados y finalidad</h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Nombre para mostrar, correo electrónico, progreso de lecciones, borradores de ejercicios
+            e historial de envíos calificados. En las credenciales públicas verificables jamás
+            exponemos tu correo en texto plano: utilizamos un hash SHA-256 con sal criptográfica
+            conforme a Open Badges 3.0.
           </p>
         </section>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Datos que tratamos</h2>
-          <ul className="list-disc space-y-2 pl-5 text-slate-700">
-            <li>Identificación de cuenta: nombre, correo y proveedor de acceso.</li>
-            <li>Año de nacimiento y constancia de consentimiento o autorización parental.</li>
-            <li>Progreso de lecciones, predicciones PRIMM, borradores y entregas de código.</li>
-            <li>Credenciales emitidas, códigos de verificación y estado de revocación.</li>
-            <li>Preferencias de interfaz: tamaño de fuente, contraste y ligaduras.</li>
-          </ul>
-        </section>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Finalidad y base jurídica</h2>
-          <p className="text-slate-700">
-            Usamos los datos para prestar el servicio educativo, calificar ejercicios,
-            emitir insignias verificables, proteger la plataforma y cumplir obligaciones
-            legales. La base es la ejecución del contrato educativo y el consentimiento
-            informado que aceptas al registrarte.
+
+        <section className="space-y-2">
+          <h2 className="text-base font-semibold">
+            2. Derechos ARCO, portabilidad y eliminación (Ley 787 y GDPR)
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Desde tu perfil puedes descargar una exportación completa en JSON de todos tus datos
+            personales y solicitar la eliminación o anonimización inmediata de tu cuenta, eligiendo
+            si deseas mantener vigentes tus credenciales emitidas o revocarlas en la lista pública.
           </p>
         </section>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Menores de edad</h2>
-          <p className="text-slate-700">
-            Una cuenta autónoma requiere 16 años o más. Entre 13 y 15 años solo se
-            admite el registro con autorización de madre, padre o tutor. No recopilamos
-            de forma consciente datos de menores de 13 años.
+
+        <section className="space-y-2">
+          <h2 className="text-base font-semibold">3. Protección a menores (COPPA)</h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            No desplegamos publicidad conductual ni vendemos datos de estudiantes a terceros. Los
+            menores de 13 años deben contar con autorización verificable de madre, padre o tutor
+            legal para crear una cuenta.
           </p>
         </section>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Google OAuth</h2>
-          <p className="text-slate-700">
-            Si eliges Continuar con Google, solicitamos únicamente los alcances no
-            sensibles openid, email y profile. No pedimos acceso a Gmail, Drive ni
-            contactos.
-          </p>
-        </section>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Derechos</h2>
-          <p className="text-slate-700">
-            Puedes acceder, rectificar, exportar y eliminar tus datos. Desde
-            /perfil/privacidad puedes descargar un archivo JSON y solicitar el derecho
-            al olvido. Las credenciales públicas pueden revocarse mediante la lista de
-            estado Bitstring para que /verify deje de mostrarlas como activas.
-          </p>
-        </section>
-        <section className="mt-8 space-y-3">
-          <h2 className="text-xl font-semibold">Conservación y encargados</h2>
-          <p className="text-slate-700">
-            Conservamos la cuenta mientras esté activa. Usamos Supabase para
-            autenticación y base de datos, Vercel para el alojamiento y, cuando están
-            configurados, OnlineCompiler.io para ejecutar código y Upstash para limitar
-            abuso. No vendemos datos personales.
-          </p>
-        </section>
-      </main>
-    </div>
+      </article>
+    </main>
   );
 }

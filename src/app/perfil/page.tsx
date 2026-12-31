@@ -1,45 +1,51 @@
 import Link from "next/link";
+import { Shield } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { ProfilePreferencesPanel } from "@/components/profile/profile-preferences-panel";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/require-user";
-import { signOutAction } from "@/lib/auth/actions";
-import { createClient } from "@/lib/supabase/server";
-import { PreferencesForm } from "@/components/profile/preferences-form";
+import { getStudentProgressSummary } from "@/lib/progress/server-summary";
 
-export const metadata = { title: "Perfil" };
 export const dynamic = "force-dynamic";
 
-export default async function ProfilePage() {
-  const user = await requireUser();
-  const supabase = await createClient();
-  const { data: profile } = supabase
-    ? await supabase.from("profiles").select("full_name, ui_prefs, preferred_track").eq("id", user.id).maybeSingle()
-    : { data: null };
+export const metadata = {
+  title: "Perfil y preferencias",
+};
+
+export default async function PerfilPage() {
+  const { user, profile } = await requireUser("/perfil");
+  const summary = await getStudentProgressSummary(user.id);
 
   return (
-    <AppShell>
-      <h1 className="text-3xl font-bold">Tu perfil</h1>
-      <p className="mt-2 text-slate-700">{profile?.full_name ?? user.email ?? "Estudiante"}</p>
-      <dl className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5">
-        <div>
-          <dt className="text-sm text-slate-500">Correo</dt>
-          <dd>{user.email ?? "Sin correo visible"}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-slate-500">Ruta preferida</dt>
-          <dd>{profile?.preferred_track ?? "Tronco Python 3.14"}</dd>
-        </div>
-      </dl>
-      <PreferencesForm />
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button asChild variant="outline">
-          <Link href="/perfil/privacidad">Privacidad y datos</Link>
-        </Button>
-        <form action={signOutAction}>
-          <Button type="submit" variant="secondary">
-            Cerrar sesión
+    <AppShell
+      user={{
+        id: user.id,
+        email: user.email ?? "",
+        fullName: profile.full_name ?? user.email?.split("@")[0] ?? "Estudiante",
+      }}
+      completedLessonSlugs={summary.completedSlugs}
+    >
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+              Cuenta y entorno
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {profile.full_name ?? "Estudiante"}
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)]">{user.email}</p>
+          </div>
+
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/privacidad">
+              <Shield className="h-4 w-4" aria-hidden="true" />
+              <span>Política de privacidad</span>
+            </Link>
           </Button>
-        </form>
+        </div>
+
+        <ProfilePreferencesPanel />
       </div>
     </AppShell>
   );

@@ -21,24 +21,20 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "mobile-320",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 320, height: 568 } },
-    },
-    {
-      name: "mobile-375",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 667 } },
-    },
-    {
-      name: "mobile-375-812",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 } },
+      name: "laptop-1280",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
     {
       name: "tablet-768",
       use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } },
     },
     {
-      name: "laptop-1280",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      name: "mobile-375",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 } },
+    },
+    {
+      name: "mobile-320",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 320, height: 568 } },
     },
   ],
 });

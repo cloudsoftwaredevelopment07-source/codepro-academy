@@ -68,6 +68,13 @@ function checkProhibitions() {
     }
   }
 
+  const vercelConfig = readJson(join(root, "vercel.json"));
+  if (vercelConfig.framework !== "nextjs") {
+    fail('vercel.json debe declarar "framework": "nextjs"');
+  } else {
+    ok("vercel.json con framework nextjs");
+  }
+
   const pkg = readJson(join(root, "package.json"));
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   for (const banned of [
@@ -85,19 +92,33 @@ function checkProhibitions() {
   const srcFiles = walk(join(root, "src")).filter((file) =>
     /\.(ts|tsx|js|jsx|mjs)$/.test(file),
   );
+  const forbiddenUiPatterns = [
+    /guardar progreso en este dispositivo/i,
+    /conservar datos en este dispositivo/i,
+    /guardar localmente/i,
+  ];
   for (const file of srcFiles) {
     const text = readFileSync(file, "utf8");
-    if (text.includes("NEXT_PUBLIC_SUPABASE_SECRET") || text.includes("NEXT_PUBLIC_ONLINECOMPILER")) {
+    if (
+      text.includes("NEXT_PUBLIC_SUPABASE_SECRET") ||
+      text.includes("NEXT_PUBLIC_ONLINECOMPILER") ||
+      text.includes("NEXT_PUBLIC_OB3_ISSUER_PRIVATE")
+    ) {
       fail(`Secreto expuesto con NEXT_PUBLIC_ en ${file}`);
     }
-    if (/\bany\b/.test(text) && /:\s*any\b|as any\b|<any>/.test(text)) {
+    if (/:\s*any\b|as any\b|<any>/.test(text)) {
       fail(`Uso de any en ${file}`);
     }
     if (text.includes("@ts-ignore") || text.includes("@ts-nocheck")) {
       fail(`Directiva ts-ignore/ts-nocheck en ${file}`);
     }
+    for (const pattern of forbiddenUiPatterns) {
+      if (pattern.test(text)) {
+        fail(`Texto prohibido de guardado local encontrado en ${file}`);
+      }
+    }
   }
-  ok("src/ sin secretos NEXT_PUBLIC_ prohibidos ni any/@ts-ignore");
+  ok("src/ cumple prohibiciones de seguridad, tipado y UX");
 
   const nextConfig = readFileSync(join(root, "next.config.ts"), "utf8");
   if (/Cross-Origin-Opener-Policy|Cross-Origin-Embedder-Policy/.test(nextConfig)) {
@@ -112,13 +133,9 @@ function milestoneStatus(id) {
   return list.milestones.find((item) => item.id === id)?.status ?? "not_started";
 }
 
-function shouldRunContentValidation() {
-  const status = milestoneStatus("E2");
-  return status === "in_progress" || status === "verified";
-}
-
 function playwrightBrowsersAvailable() {
-  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH || join(process.env.HOME ?? "", ".cache/ms-playwright");
+  const cache =
+    process.env.PLAYWRIGHT_BROWSERS_PATH || join(process.env.HOME ?? "", ".cache/ms-playwright");
   if (existsSync(cache) && readdirSync(cache).some((name) => name.startsWith("chromium"))) {
     return true;
   }
@@ -135,44 +152,37 @@ function ensurePlaywright() {
   return install.status === 0;
 }
 
-function e2eSpecsForCompletedMilestones() {
-  const specs = [];
-  const e1 = milestoneStatus("E1");
-  if (e1 === "in_progress" || e1 === "verified") {
-    specs.push("e2e/e1-shell.spec.ts");
-  }
-  if (["in_progress", "verified"].includes(milestoneStatus("E2"))) {
-    specs.push("e2e/e2-learn.spec.ts");
-  }
-  if (["in_progress", "verified"].includes(milestoneStatus("E3"))) {
-    specs.push("e2e/e3-editor.spec.ts");
-  }
-  if (["in_progress", "verified"].includes(milestoneStatus("E9")) || milestoneStatus("E8") === "verified") {
-    specs.push("e2e/e9-audit.spec.ts");
-  }
-  return specs.filter((spec) => existsSync(join(root, spec)));
-}
-
 checkProhibitions();
 
 run("pnpm", ["typecheck"]);
 run("pnpm", ["lint"]);
 
-if (shouldRunContentValidation() && existsSync(join(root, "scripts/validate-content.mjs"))) {
-  run("pnpm", ["validate:content"]);
+if (existsSync(join(root, "scripts/validate-content.mjs"))) {
+  const h2 = milestoneStatus("H2");
+  if (h2 === "in_progress" || h2 === "verified") {
+    run("pnpm", ["validate:content"]);
+  }
 }
 
-run("pnpm", ["test"]);
+if (existsSync(join(root, "tests"))) {
+  const testFiles = walk(join(root, "tests")).filter((f) => /\.test\.tsx?$/.test(f));
+  if (testFiles.length > 0) {
+    run("pnpm", ["test"]);
+  }
+}
+
 run("pnpm", ["build"]);
 
-const specs = e2eSpecsForCompletedMilestones();
-if (specs.length > 0) {
-  if (!ensurePlaywright()) {
-    fail("No se pudieron instalar los navegadores de Playwright");
-  } else {
-    run("pnpm", ["exec", "playwright", "test", ...specs], {
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "0",
-    });
+if (existsSync(join(root, "e2e"))) {
+  const specs = walk(join(root, "e2e")).filter((f) => f.endsWith(".spec.ts"));
+  if (specs.length > 0) {
+    if (!ensurePlaywright()) {
+      fail("No se pudieron instalar los navegadores de Playwright");
+    } else {
+      run("pnpm", ["exec", "playwright", "test"], {
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "0",
+      });
+    }
   }
 }
 

@@ -1,43 +1,38 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import {
-  Atkinson_Hyperlegible,
-  Atkinson_Hyperlegible_Mono,
-  JetBrains_Mono,
-} from "next/font/google";
-import { SerwistProvider } from "@serwist/turbopack/react";
-import { OfflineSync } from "@/components/offline/offline-sync";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeHydrator } from "@/components/theme/theme-hydrator";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible({
-  variable: "--font-atkinson",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "700"],
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
-});
-
-const atkinsonMono = Atkinson_Hyperlegible_Mono({
-  variable: "--font-atkinson-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   applicationName: "CodePro Academy",
   title: {
-    default: "CodePro Academy",
+    default: "CodePro Academy — Laboratorio de Python, Java y C#",
     template: "%s · CodePro Academy",
   },
   description:
-    "Academia interactiva para aprender programación desde cero hasta nivel intermedio-avanzado en Python 3.14, Java 25 y C# 14.",
+    "Laboratorio profesional interactivo en español para dominar programación desde cero hasta nivel intermedio-avanzado en Python 3.14, Java 25 LTS y C# 14.",
   appleWebApp: {
     capable: true,
     title: "CodePro Academy",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
 };
 
@@ -45,20 +40,20 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   interactiveWidget: "resizes-content",
-  themeColor: "#0f766e",
+  themeColor: "#09090b",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="es"
-      className={`${atkinson.variable} ${jetbrains.variable} ${atkinsonMono.variable} h-full antialiased`}
+      data-theme="dark"
+      data-ligatures="false"
+      className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full">
-        <SerwistProvider swUrl="/serwist/sw.js">
-          <OfflineSync />
-          {children}
-        </SerwistProvider>
+      <body className="min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-blue-500/30 selection:text-white">
+        <ThemeHydrator />
+        {children}
       </body>
     </html>
   );

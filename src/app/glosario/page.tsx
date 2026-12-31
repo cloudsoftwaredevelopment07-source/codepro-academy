@@ -1,22 +1,50 @@
-import { PublicHeader } from "@/components/layout/public-header";
-import { GlossarySearch } from "@/components/glossary/glossary-search";
-import { getGlossary } from "@/lib/content/repository";
+import { AppShell } from "@/components/layout/app-shell";
+import { GlossaryPreview } from "@/components/landing/glossary-preview";
+import { loadProfile } from "@/lib/auth/profile";
+import { getAuthenticatedUser } from "@/lib/auth/require-user";
+import { getStudentProgressSummary } from "@/lib/progress/server-summary";
 
-export const metadata = { title: "Glosario" };
+export const dynamic = "force-dynamic";
 
-export default function GlossaryPage() {
-  const glossary = getGlossary();
+export const metadata = {
+  title: "Glosario Vivo",
+};
+
+export default async function GlosarioPage() {
+  const user = await getAuthenticatedUser();
+  const loaded = user ? await loadProfile(user) : null;
+  const profile = loaded?.profile ?? null;
+  const summary = await getStudentProgressSummary(user?.id ?? null);
+
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <PublicHeader />
-      <main className="mx-auto w-full max-w-5xl px-4 py-8">
-        <h1 className="text-3xl font-bold">Glosario vivo</h1>
-        <p className="mt-2 text-slate-700">
-          Busca términos en español. Cada entrada incluye definición simple, analogía,
-          límite de la analogía, definición formal y un error frecuente.
-        </p>
-        <GlossarySearch terms={glossary.terms} />
-      </main>
-    </div>
+    <AppShell
+      user={
+        user
+          ? {
+              id: user.id,
+              email: user.email ?? "",
+              fullName: profile?.full_name ?? user.email?.split("@")[0] ?? "Estudiante",
+            }
+          : null
+      }
+      completedLessonSlugs={summary.completedSlugs}
+    >
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+            Glosario Vivo · Español técnico
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Conceptos fundamentales con analogías y rigor real
+          </h1>
+          <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
+            Cada término combina una definición precisa, una analogía cotidiana, su límite exacto y
+            código real en Python 3.14, Java 25 y C# 14.
+          </p>
+        </div>
+
+        <GlossaryPreview />
+      </div>
+    </AppShell>
   );
 }

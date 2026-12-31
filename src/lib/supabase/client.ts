@@ -3,7 +3,7 @@ import {
   getPublicSupabasePublishableKey,
   getPublicSupabaseUrl,
   isSupabaseConfigured,
-} from "@/lib/env";
+} from "@/lib/supabase/env";
 
 export function createClient() {
   if (!isSupabaseConfigured()) {

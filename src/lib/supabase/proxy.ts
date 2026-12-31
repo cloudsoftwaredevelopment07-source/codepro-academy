@@ -1,21 +1,36 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { readSessionUser } from "@/lib/auth/session";
 import {
   getPublicSupabasePublishableKey,
   getPublicSupabaseUrl,
   isSupabaseConfigured,
-} from "@/lib/env";
+} from "@/lib/supabase/env";
 
-const PRIVATE_PREFIXES = [
-  "/dashboard",
+const PRIVATE_PREFIXES = ["/dashboard", "/perfil", "/certificados", "/admin"];
+
+const PUBLIC_PREFIXES = [
+  "/auth/callback",
+  "/api/health",
+  "/login",
+  "/registro",
+  "/recuperar-contrasena",
+  "/glosario",
+  "/verify",
   "/aprender",
-  "/perfil",
-  "/certificados",
-  "/admin",
+  "/privacidad",
+  "/terminos",
 ];
 
 function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+function isPublicPath(pathname: string): boolean {
+  if (pathname === "/") return true;
+  return PUBLIC_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
@@ -33,6 +48,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   let supabaseResponse = NextResponse.next({ request });
 
   if (!isSupabaseConfigured()) {
+    return supabaseResponse;
+  }
+
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/auth/callback" || pathname === "/api/health") {
     return supabaseResponse;
   }
 
@@ -60,13 +80,12 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
+  const sessionUser = await readSessionUser(supabase);
 
-  if (!claims && isPrivatePath(request.nextUrl.pathname)) {
+  if (!sessionUser && isPrivatePath(pathname) && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", request.nextUrl.pathname);
+    url.searchParams.set("next", pathname);
     const redirectResponse = NextResponse.redirect(url);
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie);

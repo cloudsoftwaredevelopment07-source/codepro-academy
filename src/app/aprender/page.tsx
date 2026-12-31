@@ -1,53 +1,117 @@
 import Link from "next/link";
+import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
-import { requireUser } from "@/lib/auth/require-user";
-import { getCatalog } from "@/lib/content/repository";
+import { Badge } from "@/components/ui/badge";
+import { loadProfile } from "@/lib/auth/profile";
+import { getAuthenticatedUser } from "@/lib/auth/require-user";
+import { ROADMAP_MODULES } from "@/lib/curriculum/roadmap";
+import { getStudentProgressSummary } from "@/lib/progress/server-summary";
 
-export const metadata = { title: "Aprender" };
 export const dynamic = "force-dynamic";
 
-export default async function LearnPage() {
-  await requireUser();
-  const catalog = getCatalog();
+export const metadata = {
+  title: "Currículo interactivo",
+};
+
+export default async function AprenderPage() {
+  const user = await getAuthenticatedUser();
+  const loaded = user ? await loadProfile(user) : null;
+  const profile = loaded?.profile ?? null;
+  const summary = await getStudentProgressSummary(user?.id ?? null);
+  const completedSet = new Set(summary.completedSlugs);
 
   return (
-    <AppShell>
-      <h1 className="text-3xl font-bold">Catálogo de aprendizaje</h1>
-      <p className="mt-2 text-slate-700">
-        Recorre módulos, secciones y lecciones. Cada lección sigue el ciclo PRIMM.
-      </p>
-      <div className="mt-8 space-y-8">
-        {catalog.tracks.map((track) => (
-          <section key={track.slug}>
-            <h2 className="text-2xl font-semibold">{track.title}</h2>
-            <p className="mt-1 text-slate-700">{track.description}</p>
-            <div className="mt-4 grid gap-4">
-              {catalog.modules
-                .filter((module) => module.trackSlug === track.slug)
-                .map((module) => (
-                  <article key={module.id} className="rounded-2xl border border-slate-200 bg-white p-5">
-                    <p className="text-sm font-semibold text-teal-800">{module.code}</p>
-                    <h3 className="text-xl font-semibold">{module.title}</h3>
-                    <p className="mt-2 text-sm text-slate-700">{module.summary}</p>
-                    <ul className="mt-3 space-y-2">
-                      {catalog.lessons
-                        .filter((lesson) => lesson.moduleSlug === module.slug)
-                        .map((lesson) => (
-                          <li key={lesson.id}>
-                            <Link
-                              href={`/aprender/${module.slug}/${lesson.slug}`}
-                              className="inline-flex min-h-11 items-center text-teal-800 underline"
-                            >
-                              {lesson.title}
-                            </Link>
-                          </li>
-                        ))}
-                    </ul>
-                  </article>
-                ))}
-            </div>
-          </section>
-        ))}
+    <AppShell
+      user={
+        user
+          ? {
+              id: user.id,
+              email: user.email ?? "",
+              fullName: profile?.full_name ?? user.email?.split("@")[0] ?? "Estudiante",
+            }
+          : null
+      }
+      completedLessonSlugs={summary.completedSlugs}
+    >
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+            Currículo M0 → M7
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Ruta completa de programación profesional
+          </h1>
+          <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
+            Avanza secuencialmente desde pensamiento computacional y Python 3.14 hasta transferencia
+            semántica en Java 25 LTS y C# 14 (.NET 10).
+          </p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          {ROADMAP_MODULES.map((mod) => {
+            const lessons = mod.sections.flatMap((s) => s.lessons);
+            const doneCount = lessons.filter((l) => completedSet.has(l.slug)).length;
+
+            return (
+              <section
+                key={mod.slug}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-8 min-w-10 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/10 px-2 font-mono text-xs font-bold text-blue-300">
+                      {mod.code}
+                    </span>
+                    <Badge>{mod.level}</Badge>
+                  </div>
+                  <span className="font-mono text-xs text-[var(--text-muted)]">
+                    {lessons.length > 0 ? `${doneCount}/${lessons.length} completadas` : "Próximamente"}
+                  </span>
+                </div>
+
+                <h2 className="mt-3 text-lg font-semibold">{mod.title}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {mod.summary}
+                </p>
+
+                {lessons.length > 0 ? (
+                  <ul className="mt-4 space-y-1.5 border-t border-[var(--border-subtle)] pt-3">
+                    {lessons.map((lesson) => {
+                      const done = completedSet.has(lesson.slug);
+                      return (
+                        <li key={lesson.slug}>
+                          <Link
+                            href={`/aprender/${mod.slug}/${lesson.slug}`}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-[var(--bg-base)] px-3.5 py-2.5 text-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-2)]"
+                          >
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              {done ? (
+                                <CheckCircle2
+                                  className="h-4 w-4 shrink-0 text-emerald-400"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <BookOpen
+                                  className="h-4 w-4 shrink-0 text-blue-400"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span className="truncate font-medium">{lesson.title}</span>
+                            </span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                              <span>{lesson.durationMin} min</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </section>
+            );
+          })}
+        </div>
       </div>
     </AppShell>
   );
