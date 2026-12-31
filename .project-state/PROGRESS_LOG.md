@@ -16,3 +16,11 @@
 - Migración idempotente `supabase/migrations/0001_core_profiles_progress.sql`.
 - `pnpm verify:checkpoint` en verde (typecheck, lint, 5/5 tests, build Next.js 16).
 
+## 2026-12-31 — H2 verificado
+
+- Migración idempotente `supabase/migrations/0002_curriculum_glossary.sql` (`tracks`, `modules`, `sections`, `lessons`, `glossary_terms` con GIN español, `lesson_glossary_links`, `user_lesson_progress` con RLS `(select auth.uid())`).
+- Catálogo pedagógico validado con Zod (`pnpm validate:content`) y sincronizado en `supabase/seed.sql`: 3 rutas, 8 módulos (M0–M7), 12 lecciones completas (M0: 3, M1: 4, M2: 2, M3: 3) y 30 términos reales del Glosario Vivo con los 5 bloques obligatorios.
+- Implementados `/aprender`, `/aprender/[moduleSlug]/[lessonSlug]` (breadcrumbs, progreso visual, Onda Semántica, estaciones PRIMM, Tarjetas de Falso Amigo, `<GlossaryPopover>` desktop/móvil y footer persistente `← Lección anterior` / `Completar y avanzar →` / `Siguiente lección →`), `/glosario` y `GET/POST /api/progress`.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 8/8 tests, build Next.js 16).
+
+

@@ -1,8 +1,8 @@
 {
   "project": "CodePro Academy",
   "version": "2.0.0",
-  "updatedAt": "2026-12-31T19:42:00.000Z",
-  "currentMilestone": "H2",
+  "updatedAt": "2026-12-31T19:54:00.000Z",
+  "currentMilestone": "H3",
   "milestones": [
     {
       "id": "H1",
@@ -20,7 +20,7 @@
     {
       "id": "H2",
       "title": "Currículo Profundo (M0–M7), Visor de Lecciones PRIMM + Onda Semántica y Glosario Vivo",
-      "status": "in_progress",
+      "status": "verified",
       "dependsOn": ["H1"],
       "dod": [
         "Migración 0002_curriculum_glossary.sql con GIN español y RLS (select auth.uid())",
@@ -33,7 +33,7 @@
     {
       "id": "H3",
       "title": "Laboratorio IDE Real (CodeMirror 6 Multi-Lenguaje) + Problemas de Parsons + Auto-Sync Silencioso",
-      "status": "not_started",
+      "status": "in_progress",
       "dependsOn": ["H2"],
       "dod": [
         "CodeWorkspace dividido con divisores arrastrables en laptop y pestañas en móvil",

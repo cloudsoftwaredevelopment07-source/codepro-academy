@@ -1,5 +1,6 @@
+import { GlossaryCatalog } from "@/components/glossary/glossary-catalog";
 import { AppShell } from "@/components/layout/app-shell";
-import { GlossaryPreview } from "@/components/landing/glossary-preview";
+import { GLOSSARY_TERMS } from "@/content";
 import { loadProfile } from "@/lib/auth/profile";
 import { getAuthenticatedUser } from "@/lib/auth/require-user";
 import { getStudentProgressSummary } from "@/lib/progress/server-summary";
@@ -10,7 +11,14 @@ export const metadata = {
   title: "Glosario Vivo",
 };
 
-export default async function GlosarioPage() {
+type SearchParams = Promise<{ q?: string }>;
+
+export default async function GlosarioPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
   const user = await getAuthenticatedUser();
   const loaded = user ? await loadProfile(user) : null;
   const profile = loaded?.profile ?? null;
@@ -32,18 +40,18 @@ export default async function GlosarioPage() {
       <div className="space-y-6">
         <div className="space-y-1.5">
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
-            Glosario Vivo · Español técnico
+            Glosario Vivo · {GLOSSARY_TERMS.length} términos en español
           </p>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Conceptos fundamentales con analogías y rigor real
+            Conceptos fundamentales con analogías, límites y código real
           </h1>
-          <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
-            Cada término combina una definición precisa, una analogía cotidiana, su límite exacto y
-            código real en Python 3.14, Java 25 y C# 14.
+          <p className="max-w-3xl text-sm text-[var(--text-secondary)]">
+            Busca instantáneamente en español (sin preocuparte por tildes) y compara cada concepto
+            entre Python 3.14, Java 25 LTS y C# 14.
           </p>
         </div>
 
-        <GlossaryPreview />
+        <GlossaryCatalog terms={GLOSSARY_TERMS} initialQuery={params.q ?? ""} />
       </div>
     </AppShell>
   );

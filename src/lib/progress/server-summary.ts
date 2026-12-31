@@ -1,5 +1,5 @@
+import { ALL_LESSONS, LESSONS_BY_SLUG } from "@/content";
 import { isMissingRelationError } from "@/lib/auth/profile";
-import { ROADMAP_MODULES } from "@/lib/curriculum/roadmap";
 import { createClient } from "@/lib/supabase/server";
 
 export interface StudentProgressSummary {
@@ -33,59 +33,63 @@ export async function getStudentProgressSummary(
   if (!supabase) return fallback;
 
   try {
-    const { data, error } = await supabase
-      .from("user_progress")
-      .select("module_slug, lesson_slug, completed, last_activity_at")
-      .eq("user_id", userId)
-      .order("last_activity_at", { ascending: false });
-
-    if (error) {
-      if (isMissingRelationError(error)) return fallback;
-      return fallback;
-    }
-
-    const rows = data ?? [];
     const completedSet = new Set<string>();
     const activityDays = new Set<string>();
+    let latestLessonSlug: string | null = null;
 
-    for (const row of rows) {
-      if (row.completed && typeof row.lesson_slug === "string") {
-        completedSet.add(row.lesson_slug);
+    const { data: lessonRows, error: lessonErr } = await supabase
+      .from("user_lesson_progress")
+      .select("lesson_slug, module_slug, completed, updated_at")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false });
+
+    if (!lessonErr && lessonRows) {
+      for (const row of lessonRows) {
+        if (!latestLessonSlug && typeof row.lesson_slug === "string") {
+          latestLessonSlug = row.lesson_slug;
+        }
+        if (row.completed && typeof row.lesson_slug === "string") {
+          completedSet.add(row.lesson_slug);
+        }
+        if (typeof row.updated_at === "string") {
+          activityDays.add(row.updated_at.slice(0, 10));
+        }
       }
-      if (typeof row.last_activity_at === "string") {
-        activityDays.add(row.last_activity_at.slice(0, 10));
+    } else if (lessonErr && isMissingRelationError(lessonErr)) {
+      const { data: legacyRows } = await supabase
+        .from("user_progress")
+        .select("module_slug, lesson_slug, completed, last_activity_at")
+        .eq("user_id", userId)
+        .order("last_activity_at", { ascending: false });
+
+      for (const row of legacyRows ?? []) {
+        if (!latestLessonSlug && typeof row.lesson_slug === "string") {
+          latestLessonSlug = row.lesson_slug;
+        }
+        if (row.completed && typeof row.lesson_slug === "string") {
+          completedSet.add(row.lesson_slug);
+        }
+        if (typeof row.last_activity_at === "string") {
+          activityDays.add(row.last_activity_at.slice(0, 10));
+        }
       }
     }
-
-    const latest = rows.find(
-      (row) => typeof row.module_slug === "string" && typeof row.lesson_slug === "string",
-    );
 
     let lastModuleSlug = DEFAULT_FIRST_MODULE_SLUG;
     let lastLessonSlug = DEFAULT_FIRST_LESSON_SLUG;
     let lastLessonTitle = DEFAULT_FIRST_LESSON_TITLE;
 
-    if (latest?.module_slug && latest?.lesson_slug) {
-      const mod = ROADMAP_MODULES.find((m) => m.slug === latest.module_slug);
-      const lesson = mod?.sections
-        .flatMap((s) => s.lessons)
-        .find((l) => l.slug === latest.lesson_slug);
-      if (mod && lesson) {
-        lastModuleSlug = mod.slug;
-        lastLessonSlug = lesson.slug;
-        lastLessonTitle = lesson.title;
-      }
+    if (latestLessonSlug && LESSONS_BY_SLUG[latestLessonSlug]) {
+      const resolved = LESSONS_BY_SLUG[latestLessonSlug]!;
+      lastModuleSlug = resolved.moduleSlug;
+      lastLessonSlug = resolved.slug;
+      lastLessonTitle = resolved.title;
     } else if (completedSet.size > 0) {
-      const all = ROADMAP_MODULES.flatMap((mod) =>
-        mod.sections.flatMap((sec) =>
-          sec.lessons.map((lesson) => ({ modSlug: mod.slug, lesson })),
-        ),
-      );
-      const nextPending = all.find((item) => !completedSet.has(item.lesson.slug));
+      const nextPending = ALL_LESSONS.find((lesson) => !completedSet.has(lesson.slug));
       if (nextPending) {
-        lastModuleSlug = nextPending.modSlug;
-        lastLessonSlug = nextPending.lesson.slug;
-        lastLessonTitle = nextPending.lesson.title;
+        lastModuleSlug = nextPending.moduleSlug;
+        lastLessonSlug = nextPending.slug;
+        lastLessonTitle = nextPending.title;
       }
     }
 
