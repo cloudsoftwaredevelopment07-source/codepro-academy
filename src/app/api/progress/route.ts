@@ -23,15 +23,23 @@ export async function POST(request: Request) {
   if (!supabase) {
     return NextResponse.json({ ok: true, persisted: "local" });
   }
-  const { error } = await supabase.from("user_lesson_progress").upsert({
+
+  const { data: existing } = await supabase
+    .from("user_progress")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("lesson_slug", parsed.data.lessonId)
+    .maybeSingle();
+
+  const payload = {
     user_id: user.id,
-    lesson_id: parsed.data.lessonId,
-    primm_stage: parsed.data.primmStage,
-    prediction_text: parsed.data.predictionText ?? null,
-    draft_code_json: parsed.data.draftCode ?? {},
-    updated_at: new Date().toISOString(),
-  });
-  if (error) {
+    lesson_slug: parsed.data.lessonId,
+    last_activity_at: new Date().toISOString(),
+  };
+  const { error: progressError } = existing?.id
+    ? await supabase.from("user_progress").update(payload).eq("id", existing.id)
+    : await supabase.from("user_progress").insert(payload);
+  if (progressError) {
     return NextResponse.json({ error: "No se pudo guardar el progreso." }, { status: 500 });
   }
   return NextResponse.json({ ok: true, persisted: "supabase" });

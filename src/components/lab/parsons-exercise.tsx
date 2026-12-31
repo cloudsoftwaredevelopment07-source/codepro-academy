@@ -95,7 +95,25 @@ export function ParsonsExercise({
           <p className="text-sm font-medium">Tu solución</p>
           <ul className="mt-2 space-y-2">
             {answer.map((line) => (
-              <li key={line.id} className="rounded-xl border border-slate-200 p-2">
+              <li
+                key={line.id}
+                tabIndex={0}
+                className="rounded-xl border border-slate-200 p-2"
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setAnswer((current) => moveLine(current, line.id, -1));
+                  }
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setAnswer((current) => moveLine(current, line.id, 1));
+                  }
+                  if (event.key === "Tab" && event.shiftKey === false && event.altKey) {
+                    event.preventDefault();
+                    setAnswer((current) => changeIndent(current, line.id, 1));
+                  }
+                }}
+              >
                 <pre className="overflow-x-auto text-sm" style={{ paddingLeft: `${line.indent * 16}px` }}>
                   {line.text}
                 </pre>

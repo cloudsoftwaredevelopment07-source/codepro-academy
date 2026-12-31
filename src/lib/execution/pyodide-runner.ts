@@ -43,5 +43,5 @@ export function runWithTimeout(
 }
 
 export function createPyodideWorker(): Worker {
-  return new Worker(new URL("./pyodide-worker.ts", import.meta.url), { type: "module" });
+  return new Worker("/pyodide-worker.js", { type: "module" });
 }

@@ -6,6 +6,7 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
+import { OfflineSync } from "@/components/offline/offline-sync";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible({
@@ -54,7 +55,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${atkinson.variable} ${jetbrains.variable} ${atkinsonMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <SerwistProvider swUrl="/serwist/sw.js">{children}</SerwistProvider>
+        <SerwistProvider swUrl="/serwist/sw.js">
+          <OfflineSync />
+          {children}
+        </SerwistProvider>
       </body>
     </html>
   );

@@ -24,6 +24,14 @@ Se usa `jsonld-signatures` + `@digitalbazaar/eddsa-rdfc-2022-cryptosuite` para `
 
 Si faltan las variables públicas de Supabase, `requireUser` abre una sesión local de demostración para que el currículo, el laboratorio y Playwright sigan funcionando. Con Supabase configurado, las rutas privadas exigen sesión real.
 
+## 2026-12-31 — Worker público de Pyodide
+
+El worker TypeScript empaquetado por Next no cargaba en producción. Pyodide se sirve desde `public/pyodide-worker.js` como módulo, sin COOP/COEP.
+
+## 2026-12-31 — Credencial demo verificable
+
+Sin Supabase, `/verify/CP-DEMO-M0` firma y verifica una Open Badge 3.0 de demostración. Con `OB3_ISSUER_PRIVATE_KEY_ED25519` en producción se usa la clave real. La caché de verificación usa Upstash si existe; si no, memoria de 5 minutos.
+
 ## 2026-12-31 — ESLint 9
 
 `eslint-config-next@16.5.3` declara peers de ESLint 9. Se fija ESLint 9 para que `pnpm lint` sea ejecutable.

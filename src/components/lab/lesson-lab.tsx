@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { canRunAfterPredict } from "@/lib/primm/gate";
 import { createPyodideWorker, runWithTimeout } from "@/lib/execution/pyodide-runner";
 import { saveDraft } from "@/lib/storage/drafts-db";
+import { enqueueSync } from "@/lib/offline/sync-queue";
 import { translateError } from "@/lib/errors/translator";
 
 type Tab = "teoria" | "codigo" | "consola";
@@ -45,6 +46,35 @@ export function LessonLab({
   const inset = useVisualViewportInset();
   const runEnabled = canRunAfterPredict(prediction);
 
+  async function saveProgress(stage: "predict" | "run" | "investigate" | "modify" | "make") {
+    const payload = {
+      lessonId: lesson.id,
+      primmStage: stage,
+      predictionText: prediction,
+    };
+    try {
+      const response = await fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error("progress");
+      setSaveState("Sincronizado");
+    } catch {
+      await enqueueSync({
+        idempotencyKey: crypto.randomUUID(),
+        kind: "progress",
+        payload: {
+          lessonId: lesson.id,
+          primmStage: stage,
+          predictionText: prediction,
+        },
+        createdAt: Date.now(),
+      });
+      setSaveState("Guardado en dispositivo");
+    }
+  }
+
   const languageOptions = useMemo<LabLanguage[]>(() => ["python", "java", "csharp"], []);
 
   async function persist(nextCode: string) {
@@ -61,15 +91,18 @@ export function LessonLab({
 
   async function runCode() {
     if (!runEnabled) return;
+    await saveProgress("run");
     setConsoleText("Ejecutando…");
     if (language === "python") {
       const worker = createPyodideWorker();
       const result = await runWithTimeout(worker, { code, stdin });
       worker.terminate();
       const output = `${result.stdout}${result.stderr}`.trim();
-      setConsoleText(output || "El programa terminó sin imprimir nada.");
       if (result.stderr) {
         const card = translateError(result.stderr);
+        setConsoleText(
+          `${output}\n\n${card.quePaso}\n${card.analogiaRapida}\n${card.queRevisar}`,
+        );
         setDiagnostics([
           {
             from: 0,
@@ -79,6 +112,7 @@ export function LessonLab({
           },
         ]);
       } else {
+        setConsoleText(output || "El programa terminó sin imprimir nada.");
         setDiagnostics([]);
       }
       return;
@@ -169,6 +203,9 @@ export function LessonLab({
               className="mt-1 min-h-24 w-full rounded-xl border border-slate-300 p-3"
               value={prediction}
               onChange={(event) => setPrediction(event.target.value)}
+              onBlur={() => {
+                if (canRunAfterPredict(prediction)) void saveProgress("predict");
+              }}
             />
           </label>
           <CodeLabEditor

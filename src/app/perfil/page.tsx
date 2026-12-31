@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/require-user";
 import { signOutAction } from "@/lib/auth/actions";
 import { createClient } from "@/lib/supabase/server";
+import { PreferencesForm } from "@/components/profile/preferences-form";
 
 export const metadata = { title: "Perfil" };
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export default async function ProfilePage() {
           <dd>{profile?.preferred_track ?? "Tronco Python 3.14"}</dd>
         </div>
       </dl>
+      <PreferencesForm />
       <div className="mt-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link href="/perfil/privacidad">Privacidad y datos</Link>

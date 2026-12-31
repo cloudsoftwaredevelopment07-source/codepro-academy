@@ -1,4 +1,7 @@
 import { PublicHeader } from "@/components/layout/public-header";
+import { lookupPublicCredential } from "@/lib/credentials/registry";
+
+export const dynamic = "force-dynamic";
 
 export default async function VerifyPage({
   params,
@@ -6,6 +9,8 @@ export default async function VerifyPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  const result = await lookupPublicCredential(code);
+
   return (
     <div className="min-h-dvh bg-slate-50">
       <PublicHeader />
@@ -14,15 +19,30 @@ export default async function VerifyPage({
         <p className="mt-3 text-slate-700">
           Código consultado: <strong>{code}</strong>
         </p>
-        <p className="mt-3 text-slate-700">
-          Este portal comprueba la firma Ed25519, el estado de revocación y el JSON-LD
-          público. No muestra el correo ni la sal de identidad.
-        </p>
-        <p className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 text-sm">
-          Si el código no corresponde a una credencial emitida, el estado será no
-          encontrado. Las credenciales revocadas aparecen como revocadas aunque el
-          archivo PDF se haya descargado antes.
-        </p>
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+          {result.status === "not_found" ? (
+            <p>No encontramos una credencial pública con ese código.</p>
+          ) : (
+            <>
+              <p>
+                Estado:{" "}
+                <strong>{result.revoked || result.status === "revoked" ? "revocada" : "activa"}</strong>
+              </p>
+              <p className="mt-2">Competencia: {result.achievementName ?? "Credencial CodePro"}</p>
+              <p className="mt-2">
+                Firma Ed25519: {result.signatureValid ? "válida" : "no válida"}
+              </p>
+              <p className="mt-2 text-sm text-slate-600">
+                Este portal no muestra el correo ni la sal de identidad.
+              </p>
+              {result.credential ? (
+                <pre className="mt-4 overflow-x-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-50">
+                  {JSON.stringify(result.credential, null, 2)}
+                </pre>
+              ) : null}
+            </>
+          )}
+        </section>
       </main>
     </div>
   );

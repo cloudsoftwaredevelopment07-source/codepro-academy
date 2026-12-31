@@ -25,3 +25,13 @@
 - El job `verify` falló porque `pnpm/action-setup` recibía `version: 10` y `package.json` ya declara `packageManager: pnpm@10.33.4`.
 - Se eliminó la versión duplicada del workflow para que CI use la versión fijada en el repositorio.
 - El segundo run falló en `tsc` porque `LayoutProps` solo existe tras generar `.next/types`. El layout ahora tipa `children` con `ReactNode` y `pnpm typecheck` ejecuta `next typegen` antes de `tsc`.
+
+## 2026-12-31 — Auditoría E1 y cierre de huecos E2–E9
+
+- Fase 0: `src/proxy.ts`, `vercel.json`, puente VITE, hooks y checkpoint en verde. Playwright 320/375: `/`, `/login`, `/privacidad`, `/terminos` y `/api/health` sin 500 ni scroll horizontal.
+- E2: popover de glosario responsive, persistencia `/api/progress` y `seed.sql` completo.
+- E3: Parsons operable por teclado; preferencias de ligaduras y contraste.
+- E4: worker público `/pyodide-worker.js` y traducción pedagógica en consola.
+- E6: `/verify/[code]` verifica firma Ed25519, caché de 5 minutos y credencial demo.
+- E7: cola offline al abrir y en `window.online`, más `navigator.storage.persist()`.
+- E9: viewport 375×812 y recorrido con traducción de error.

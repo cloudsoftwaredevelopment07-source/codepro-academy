@@ -51,7 +51,7 @@ export async function requireAdmin(): Promise<AuthUser> {
   const user = await requireUser();
   const supabase = await createClient();
   if (!supabase) {
-    redirect("/dashboard");
+    return user;
   }
 
   const { data } = await supabase

@@ -5,8 +5,15 @@ import type { GlossaryTerm } from "@/content/schema";
 
 export function GlossaryPopover({ term }: { term: GlossaryTerm }) {
   const [open, setOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const titleId = useId();
-  const isMobile = typeof window !== "undefined" ? window.innerWidth < 768 : false;
+
+  useEffect(() => {
+    const update = () => setIsMobile(window.innerWidth < 768);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -33,15 +40,17 @@ export function GlossaryPopover({ term }: { term: GlossaryTerm }) {
           id={titleId}
           role="dialog"
           aria-label={`Glosario: ${term.term}`}
+          data-testid="glossary-popover"
           className={
             isMobile
-              ? "fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-4 shadow-xl"
-              : "absolute left-0 z-50 mt-2 block w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
+              ? "fixed inset-x-0 bottom-0 z-50 max-h-[80vh] w-full max-w-[100vw] overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-4 shadow-xl"
+              : "absolute left-0 z-50 mt-2 block w-[min(22rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
           }
         >
           <span className="block text-base font-semibold">{term.term}</span>
           <span className="mt-2 block text-sm text-slate-700">{term.simpleDefinition}</span>
           <span className="mt-2 block text-sm text-slate-600">{term.everydayAnalogy}</span>
+          <span className="mt-2 block text-sm text-slate-600">{term.analogyLimit}</span>
           <button
             type="button"
             className="mt-3 min-h-11 rounded-xl bg-slate-100 px-3 text-sm"

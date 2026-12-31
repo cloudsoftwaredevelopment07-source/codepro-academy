@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createEmptyBitstring } from "@/lib/credentials/bitstring";
+import { getRevocationList } from "@/lib/credentials/registry";
 import { getURLOrigin } from "@/lib/auth/get-url";
 
 export async function GET() {
@@ -10,7 +10,7 @@ export async function GET() {
     credentialSubject: {
       type: "BitstringStatusList",
       statusPurpose: "revocation",
-      encodedList: createEmptyBitstring(),
+      encodedList: getRevocationList(),
     },
   });
 }
