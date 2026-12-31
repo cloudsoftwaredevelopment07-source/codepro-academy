@@ -19,3 +19,8 @@
 - E8: privacidad Ley 787/GDPR/COPPA, headers, workflows CI/migraciones/respaldos.
 - E9: Playwright 320/375/768/1280, README y checklist de despliegue.
 - `pnpm verify:checkpoint` queda como puerta final de esta sesión.
+
+## 2026-12-31 — Corrección CI
+
+- El job `verify` falló porque `pnpm/action-setup` recibía `version: 10` y `package.json` ya declara `packageManager: pnpm@10.33.4`.
+- Se eliminó la versión duplicada del workflow para que CI use la versión fijada en el repositorio.
