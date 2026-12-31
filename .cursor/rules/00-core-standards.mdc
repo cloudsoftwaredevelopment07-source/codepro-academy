@@ -1,0 +1,17 @@
+---
+description: Estándares nucleares de CodePro Academy
+alwaysApply: true
+---
+
+# Estándares nucleares
+
+- Next.js 16 App Router en `src/`, TypeScript `strict`, pnpm.
+- Sesión: `src/proxy.ts` con `export async function proxy`. Prohibido `middleware.ts`.
+- TypeScript: prohibido `any`, `@ts-ignore` y `@ts-nocheck`.
+- Secretos solo en servidor. Nunca `NEXT_PUBLIC_` para `SUPABASE_SECRET_KEY`, `ONLINECOMPILER_API_KEY` ni `OB3_ISSUER_PRIVATE_KEY_ED25519`.
+- Editor: CodeMirror 6. Prohibido Monaco.
+- PDF: `@react-pdf/renderer`. Prohibido Puppeteer/Chromium en runtime.
+- UI y pedagogía en español claro. Prohibidos placeholders.
+- Clientes de secretos: inicialización perezosa, nunca en top-level.
+- Build, typecheck y test deben pasar sin secretos opcionales.
+- Antes de cerrar un hito: `pnpm verify:checkpoint`.

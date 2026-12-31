@@ -1,0 +1,63 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [],
+  "subgoals": [],
+  "glossarySlugs": [
+    "variable",
+    "referencia",
+    "tipo-de-dato"
+  ],
+  "starterCode": {
+    "python": "a = 3\nb = a\nb = b + 1\nprint(a, b)\nxs = [1]\nys = xs\nys.append(2)\nprint(xs, ys)"
+  },
+  "id": "les-m1-1",
+  "moduleSlug": "m1-fundamentos-python",
+  "slug": "variables-y-referencias",
+  "title": "Variables y referencias sin el mito de la caja",
+  "primaryLanguage": "python",
+  "orderIndex": 1,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "En la vida diaria, el nombre «Ana» no es Ana: es una forma de referirse a una persona. En Python, el nombre de una variable tampoco es el valor: es una etiqueta que apunta a un objeto."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "La asignación nombre = valor enlaza un nombre con un objeto. Si el objeto es mutable, como una lista, otro nombre puede apuntar al mismo objeto. Los enteros y las cadenas no se modifican en el sitio: se crea un objeto nuevo."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "Este modelo evita el error de pensar que b = a copia siempre el contenido. En Java y C# las variables de objeto también guardan referencias, aunque el tipo se declare de forma explícita."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "¿Qué imprimirá este código? Distingue reasignar un entero de mutar una lista.",
+      "language": "python",
+      "starterCode": "a = 3\nb = a\nb = b + 1\nprint(a, b)\nxs = [1]\nys = xs\nys.append(2)\nprint(xs, ys)"
+    },
+    "run": {
+      "instructions": "Ejecuta y comprueba que el entero no cambió en a, pero la lista sí cambió en xs."
+    },
+    "investigate": {
+      "questions": [
+        "¿Por qué b = b + 1 no modifica a?",
+        "¿Por qué ys.append(2) sí modifica xs?"
+      ]
+    },
+    "modify": {
+      "challenges": [
+        "Reasigna ys a una lista nueva y observa que xs deja de cambiar."
+      ]
+    },
+    "make": {
+      "prompt": "Escribe un programa con un entero y una lista que demuestre, con prints, la diferencia entre reasignar y mutar."
+    }
+  }
+}

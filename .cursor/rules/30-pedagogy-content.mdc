@@ -1,0 +1,15 @@
+---
+description: Al crear o editar lecciones, ejercicios o glosario
+alwaysApply: false
+---
+
+# Pedagogía y contenido
+
+- Español claro, cercano y riguroso. Sin placeholders.
+- Cada lección PRIMM: Predict, Run, Investigate, Modify, Make.
+- Onda semántica con ascenso y descenso explícitos.
+- Subgoal labeling en procedimientos largos.
+- Falsos amigos entre Python 3.14, Java 25 y C# 14 cuando el módulo sea puente.
+- Glosario: definición simple, analogía cotidiana, límite de la analogía, definición formal con código en los tres lenguajes, error común.
+- Alineación real a DigComp 3.0 (área 3.4), ACM/IEEE CS2023 (SDF/FPL/AL) y SFIA 9 (PROG desde nivel 2).
+- Validar con `pnpm validate:content` antes de dar por cerrado el cambio.

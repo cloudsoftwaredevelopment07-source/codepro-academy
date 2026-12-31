@@ -1,0 +1,17 @@
+---
+description: RLS estricto y migraciones idempotentes de Supabase
+globs: ["supabase/**/*.sql", "src/lib/supabase/**"]
+alwaysApply: false
+---
+
+# Supabase y RLS
+
+- Migraciones 100% idempotentes: `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `DROP POLICY IF EXISTS` antes de crear políticas.
+- Toda política usa `(select auth.uid())`, nunca `auth.uid()` suelto.
+- Toda política declara `TO authenticated` o `TO anon`.
+- `REVOKE ALL` sobre la tabla antes de `GRANT` mínimos.
+- Índice B-tree en cada columna filtrada por RLS (`user_id`, etc.).
+- `exercise_test_cases`: SELECT de `anon`/`authenticated` solo con `is_hidden = false`.
+- Inserción de envíos calificados solo con `SUPABASE_SECRET_KEY` en servidor.
+- `src/lib/supabase/admin.ts` es lazy y exclusivo de servidor.
+- Mantén `supabase/APPLY_ALL_IDEMPOTENT.sql` sincronizado con las migraciones en orden.

@@ -1,0 +1,63 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [],
+  "subgoals": [],
+  "glossarySlugs": [
+    "lista",
+    "funcion",
+    "prueba-unitaria"
+  ],
+  "starterCode": {
+    "csharp": "var notas = new List<double> { 10, 8, 9 };\nvar promedio = notas.Average();\nConsole.WriteLine(promedio);"
+  },
+  "id": "les-m7-1",
+  "moduleSlug": "m7-proyecto-csharp",
+  "slug": "mini-proyecto-csharp",
+  "title": "Mini proyecto: promedio de notas en C# 14",
+  "primaryLanguage": "csharp",
+  "orderIndex": 1,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "Un proyecto pequeño junta piezas que ya conoces: una colección de notas, una función que calcula y una salida clara."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "En C# 14 puedes usar List<double>, un método local o de nivel superior y pruebas xUnit para fijar el comportamiento del promedio."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "El objetivo no es un sistema enorme, sino un programa completo: datos, cálculo, resultado y evidencia de que el cálculo es correcto."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "¿Cuál será el promedio de 10, 8 y 9?",
+      "language": "csharp",
+      "starterCode": "var notas = new List<double> { 10, 8, 9 };\nvar promedio = notas.Average();\nConsole.WriteLine(promedio);"
+    },
+    "run": {
+      "instructions": "Ejecuta el programa C# y comprueba el promedio."
+    },
+    "investigate": {
+      "questions": [
+        "¿Qué ocurre si la lista está vacía?",
+        "¿Average retorna o solo imprime?"
+      ]
+    },
+    "modify": {
+      "challenges": [
+        "Muestra también la nota máxima."
+      ]
+    },
+    "make": {
+      "prompt": "Escribe una función Promedio que reciba una lista y retorne el valor, lista para una prueba xUnit."
+    }
+  }
+}

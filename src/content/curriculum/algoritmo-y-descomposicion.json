@@ -1,0 +1,105 @@
+{
+  "estimatedMinutes": 25,
+  "falseFriends": [],
+  "subgoals": [
+    "Identificar el problema",
+    "Partirlo en pasos",
+    "Ordenar los pasos",
+    "Comprobar el resultado"
+  ],
+  "glossarySlugs": [
+    "algoritmo",
+    "funcion"
+  ],
+  "starterCode": {
+    "python": "pasos = ['hervir agua', 'disolver cacao', 'servir']\nfor paso in pasos:\n    print(paso)\nprint('listo')"
+  },
+  "id": "les-m0-1",
+  "moduleSlug": "m0-pensamiento-computacional",
+  "slug": "algoritmo-y-descomposicion",
+  "title": "Algoritmo y descomposición",
+  "primaryLanguage": "python",
+  "orderIndex": 1,
+  "semanticWave": [
+    {
+      "id": "w1",
+      "label": "Descenso a lo concreto",
+      "direction": "descenso",
+      "text": "Imagina que preparas un fresco de cacao. No dices solo «haz el fresco»: separas hervir el agua, disolver el cacao y servir. Esa lista ordenada de pasos es un algoritmo."
+    },
+    {
+      "id": "w2",
+      "label": "Meseta técnica",
+      "direction": "meseta",
+      "text": "En programación, un algoritmo es una secuencia finita de instrucciones precisas. Descomponer significa partir un problema grande en subtareas con entradas y salidas claras, de modo que cada paso se pueda probar."
+    },
+    {
+      "id": "w3",
+      "label": "Ascenso a la transferencia",
+      "direction": "ascenso",
+      "text": "Cuando más adelante escribas funciones en Python, Java o C#, cada función será una pieza de esa descomposición. Si un paso no se puede explicar con datos de entrada y un resultado, todavía no está listo para codificarse."
+    }
+  ],
+  "primm": {
+    "predict": {
+      "prompt": "Lee el algoritmo en Python. ¿Qué imprimirá si seguimos los pasos en orden, sin saltarnos ninguno?",
+      "language": "python",
+      "starterCode": "pasos = ['hervir agua', 'disolver cacao', 'servir']\nfor paso in pasos:\n    print(paso)\nprint('listo')"
+    },
+    "run": {
+      "instructions": "Ejecuta el programa y compara la salida con tu predicción. Fíjate en que el orden de la lista es el orden del algoritmo."
+    },
+    "investigate": {
+      "questions": [
+        "¿Qué pasaría si intercambias 'servir' y 'hervir agua'?",
+        "¿Por qué print('listo') queda fuera del bucle?"
+      ],
+      "parsons": {
+        "prompt": "Ordena los pasos para preparar el fresco y anunciar que está listo.",
+        "lines": [
+          {
+            "id": "a",
+            "text": "print('hervir agua')",
+            "indent": 0
+          },
+          {
+            "id": "b",
+            "text": "print('disolver cacao')",
+            "indent": 0
+          },
+          {
+            "id": "c",
+            "text": "print('servir')",
+            "indent": 0
+          },
+          {
+            "id": "d",
+            "text": "print('listo')",
+            "indent": 0
+          },
+          {
+            "id": "x",
+            "text": "print('beber antes de servir')",
+            "indent": 0,
+            "distractor": true
+          }
+        ],
+        "solutionIds": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      }
+    },
+    "modify": {
+      "challenges": [
+        "Añade el paso 'endulzar' antes de servir.",
+        "Haz que el programa numere cada paso empezando en 1."
+      ]
+    },
+    "make": {
+      "prompt": "Escribe un algoritmo en Python que describa cómo registrarte en CodePro Academy: abrir la página, completar el formulario, aceptar el consentimiento y entrar al panel."
+    }
+  }
+}

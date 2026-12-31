@@ -1,0 +1,116 @@
+{
+  "items": [
+    {
+      "id": "ex-suma",
+      "lessonSlug": "bucles-for-while",
+      "slug": "suma-1-a-10",
+      "title": "Suma del 1 al 10",
+      "instructionsMd": "Escribe una función suma_hasta_diez() que retorne la suma de los enteros del 1 al 10. No imprimas el resultado como única salida de la función.",
+      "language": "python",
+      "starterFiles": {
+        "solution.py": "def suma_hasta_diez():\n    total = 0\n    # completa el bucle\n    return total\n"
+      },
+      "maxScore": 100,
+      "passThreshold": 70,
+      "testFramework": "pytest",
+      "tests": [
+        {
+          "name": "retorna_55",
+          "isHidden": false,
+          "testCode": "from solution import suma_hasta_diez\n\ndef test_retorna_55():\n    assert suma_hasta_diez() == 55\n",
+          "weight": 1
+        },
+        {
+          "name": "retorna_entero",
+          "isHidden": true,
+          "testCode": "from solution import suma_hasta_diez\n\ndef test_retorna_entero():\n    assert isinstance(suma_hasta_diez(), int)\n",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-area",
+      "lessonSlug": "funciones-return-vs-print",
+      "slug": "area-rectangulo",
+      "title": "Área de un rectángulo",
+      "instructionsMd": "Define area_rectangulo(base, altura) que retorne el producto. Las pruebas llaman a la función; no basta con imprimir.",
+      "language": "python",
+      "starterFiles": {
+        "solution.py": "def area_rectangulo(base, altura):\n    return 0\n"
+      },
+      "maxScore": 100,
+      "passThreshold": 70,
+      "testFramework": "pytest",
+      "tests": [
+        {
+          "name": "area_3_4",
+          "isHidden": false,
+          "testCode": "from solution import area_rectangulo\n\ndef test_area_3_4():\n    assert area_rectangulo(3, 4) == 12\n",
+          "weight": 1
+        },
+        {
+          "name": "area_cero",
+          "isHidden": true,
+          "testCode": "from solution import area_rectangulo\n\ndef test_area_cero():\n    assert area_rectangulo(0, 9) == 0\n",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-java-edad",
+      "lessonSlug": "python-a-java-25",
+      "slug": "java-edad-autonoma",
+      "title": "Edad autónoma en Java 25",
+      "instructionsMd": "Completa Main.java para imprimir autonoma si la edad es 16 o más. Las pruebas JUnit 5 verifican el método esAutonoma.",
+      "language": "java",
+      "starterFiles": {
+        "Main.java": "public class Main {\n    public static boolean esAutonoma(int edad) {\n        return false;\n    }\n\n    void main() {\n        IO.println(esAutonoma(16));\n    }\n}\n"
+      },
+      "maxScore": 100,
+      "passThreshold": 70,
+      "testFramework": "junit5",
+      "tests": [
+        {
+          "name": "edad16",
+          "isHidden": false,
+          "testCode": "import static org.junit.jupiter.api.Assertions.assertTrue;\nimport org.junit.jupiter.api.Test;\n\nclass EdadTest {\n    @Test\n    void edad16() {\n        assertTrue(Main.esAutonoma(16));\n    }\n}\n",
+          "weight": 1
+        },
+        {
+          "name": "edad15",
+          "isHidden": true,
+          "testCode": "import static org.junit.jupiter.api.Assertions.assertFalse;\nimport org.junit.jupiter.api.Test;\n\nclass EdadOcultaTest {\n    @Test\n    void edad15() {\n        assertFalse(Main.esAutonoma(15));\n    }\n}\n",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-csharp-nota",
+      "lessonSlug": "python-a-csharp-14",
+      "slug": "csharp-nota-aprobada",
+      "title": "Nota aprobada en C# 14",
+      "instructionsMd": "Implementa Solucion.Aprobado(nota) que retorne true cuando la nota sea mayor o igual a 70.",
+      "language": "csharp",
+      "starterFiles": {
+        "Solucion.cs": "public static class Solucion {\n    public static bool Aprobado(int nota) {\n        return false;\n    }\n}\n"
+      },
+      "maxScore": 100,
+      "passThreshold": 70,
+      "testFramework": "xunit",
+      "tests": [
+        {
+          "name": "nota80",
+          "isHidden": false,
+          "testCode": "using Xunit;\n\npublic class NotaTests {\n    [Fact]\n    public void Nota80() {\n        Assert.True(Solucion.Aprobado(80));\n    }\n}\n",
+          "weight": 1
+        },
+        {
+          "name": "nota60",
+          "isHidden": true,
+          "testCode": "using Xunit;\n\npublic class NotaOcultaTests {\n    [Fact]\n    public void Nota60() {\n        Assert.False(Solucion.Aprobado(60));\n    }\n}\n",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

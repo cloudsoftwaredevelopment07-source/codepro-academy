@@ -1,0 +1,139 @@
+{
+  "project": "CodePro Academy",
+  "updatedAt": "2026-12-31T18:31:00.000Z",
+  "currentMilestone": "E9",
+  "milestones": [
+    {
+      "id": "E1",
+      "title": "Esqueleto Next.js 16, Auth Google/Email, src/proxy.ts y Layout Mobile-First",
+      "status": "verified",
+      "dependsOn": [],
+      "consecutiveFailures": 0,
+      "dod": [
+        "pnpm verify:checkpoint pasa (typecheck, lint, tests Vitest de getURL()/auth helpers, pnpm build)",
+        "cero scroll horizontal a 320px",
+        "src/proxy.ts presente y middleware.ts inexistente",
+        "vercel.json framework nextjs y puente VITE_SUPABASE_*",
+        "migración profiles + user_progress RLS y tests pgTAP"
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "Modelo Curricular Completo, Panel de Aprendizaje PRIMM y Glosario Vivo",
+      "status": "verified",
+      "dependsOn": [
+        "E1"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "Búsqueda en español del glosario verificada por tests",
+        "GlossaryPopover sin overflow a 320px",
+        "persistencia de progreso y lectura/escritura en Supabase verificada",
+        "seed M0-M7, M0/M1/M3 reales y 20 términos de glosario"
+      ]
+    },
+    {
+      "id": "E3",
+      "title": "Editor CodeMirror 6 Mobile-First, Barra de Símbolos iOS/Android y Problemas de Parsons",
+      "status": "verified",
+      "dependsOn": [
+        "E2"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "Tests unitarios de useVisualViewportInset, drafts-db y ParsonsExercise",
+        "Playwright 375x667: CodeMirror en 3 lenguajes, teclas >=44px, cero scroll horizontal"
+      ]
+    },
+    {
+      "id": "E4",
+      "title": "Motor de Ejecución Híbrido y Traductor Pedagógico de Errores",
+      "status": "verified",
+      "dependsOn": [
+        "E3"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "45+ reglas del traductor de errores",
+        "/api/execute: 401, 400, 429",
+        "corte por timeout del runner",
+        "laboratorio Python Pyodide y Java/C# vía /api/execute"
+      ]
+    },
+    {
+      "id": "E5",
+      "title": "Calificador Automático Seguro con Pruebas Ocultas y Flujo PRIMM Completo",
+      "status": "verified",
+      "dependsOn": [
+        "E4"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "filtrado estricto de pruebas ocultas en respuestas API",
+        "cheat_detected ante sys.exit(0) / System.exit(0) / Environment.Exit(0) o no_report",
+        "bloqueo PRIMM Predict→Run",
+        "semilla real de ejercicios pytest, JUnit 5 y xUnit"
+      ]
+    },
+    {
+      "id": "E6",
+      "title": "Motor de Certificaciones Open Badges 3.0, PNG Horneado, PDF con QR y LinkedIn",
+      "status": "verified",
+      "dependsOn": [
+        "E5"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "esquema OB 3.0 con @context en orden exacto, validFrom y OpenBadgeCredential",
+        "verificación Ed25519 detecta alteración de un carácter",
+        "round-trip PNG iTXt openbadgecredential",
+        "revocación Bitstring Status List",
+        "PDF válido %PDF- y URL LinkedIn codificada"
+      ]
+    },
+    {
+      "id": "E7",
+      "title": "Resiliencia PWA, Contenido Piloto Completo y Flujo de Autoría",
+      "status": "verified",
+      "dependsOn": [
+        "E6"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "validate-content.mjs valida lecciones, glosario y ejercicios",
+        "cola offline con idempotencia",
+        "manifest e iconos servidos en build",
+        "M0 3 lecciones, M1 4 lecciones, M3 3 lecciones, 30 términos"
+      ]
+    },
+    {
+      "id": "E8",
+      "title": "Endurecimiento de Producción, Privacidad y CI/CD + Respaldos Cifrados",
+      "status": "verified",
+      "dependsOn": [
+        "E7"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "tests de exportación y eliminación/anonimización",
+        "YAML válido de workflows",
+        "headers de seguridad sin COOP/COEP"
+      ]
+    },
+    {
+      "id": "E9",
+      "title": "Auditoría Final E2E, Responsive, Accesibilidad y Cierre de Despliegue",
+      "status": "verified",
+      "dependsOn": [
+        "E8"
+      ],
+      "consecutiveFailures": 0,
+      "dod": [
+        "Playwright en 320, 375, 768 y 1280",
+        "cero monaco y puppeteer en package.json y .next/",
+        "README y DEPLOYMENT_CHECKLIST actualizados",
+        "pnpm verify:checkpoint final en verde"
+      ]
+    }
+  ]
+}

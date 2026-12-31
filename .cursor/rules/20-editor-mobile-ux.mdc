@@ -1,0 +1,15 @@
+---
+description: UX móvil del editor CodeMirror y laboratorio
+globs: ["src/components/editor/**", "src/components/lab/**"]
+alwaysApply: false
+---
+
+# Editor y laboratorio móvil
+
+- CodeMirror 6 con `Compartment` para Python, Java y C#. Fallback C# a `clike` si falla el paquete Replit.
+- Ligaduras apagadas por defecto (`font-variant-ligatures: none`).
+- Smartphone: pestañas Teoría / Código / Consola. Nunca columnas aplastadas.
+- `MobileSymbolBar`: teclas ≥ 44×44 px y 8 px de separación, anclada al teclado vía `visualViewport`.
+- Parsons: arrastre y botones Subir/Bajar/Indentar/Desindentar/Añadir/Quitar, más teclado (WCAG 2.2 SC 2.5.7).
+- Cero scroll horizontal a 320 px.
+- Stdin de Pyodide: panel precargable. Prohibido SharedArrayBuffer y COOP/COEP.
