@@ -24,6 +24,14 @@ export default function HomePage() {
             <Link href="/registro">Empezar ahora</Link>
           </Button>
           <Button asChild variant="outline">
+            <Link href="/aprender">Ver el catálogo</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/aprender/m0-pensamiento-computacional/algoritmo-y-descomposicion">
+              Probar el Módulo 0
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href="/glosario">Explorar el glosario</Link>
           </Button>
         </div>

@@ -20,13 +20,15 @@
 1. Aplica `supabase/APPLY_ALL_IDEMPOTENT.sql` o las migraciones en orden.
 2. Ejecuta `supabase/seed.sql`.
 3. En Auth, habilita Email y Google. En Google, usa solo `openid email profile`.
-4. Añade `https://tu-dominio/auth/callback` como URL de redirección.
+4. Añade `https://tu-dominio/auth/callback` y, si usas previews, `https://*-tu-equipo.vercel.app/auth/callback` como URLs de redirección.
+5. Paso único si aún no corriste el esquema: pega y ejecuta `supabase/APPLY_ALL_IDEMPOTENT.sql` en el SQL Editor de Supabase, luego `supabase/seed.sql`.
 
 ## Comprobación
 
-- `GET /api/health` debe listar cada servicio como `configured` o `missing_env` sin mostrar secretos.
+- `GET /api/health` debe listar cada servicio como `configured` o `missing_env` sin mostrar secretos, e informar `supabaseUrlConfigured`, `profilesTableReady` y `curriculumTablesReady`.
 - `pnpm verify:checkpoint` debe terminar en verde.
-- La landing, privacidad y términos deben verse sin sesión.
+- La landing, `/aprender`, la lección del Módulo 0, privacidad y términos deben verse sin sesión.
+- Tras Google o correo, `/auth/callback` debe volver al mismo host y abrir `/dashboard`.
 
 ## Estado de degradación
 

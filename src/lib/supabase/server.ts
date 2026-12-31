@@ -4,7 +4,7 @@ import {
   getPublicSupabasePublishableKey,
   getPublicSupabaseUrl,
   isSupabaseConfigured,
-} from "@/lib/env";
+} from "@/lib/supabase/env";
 
 export async function createClient() {
   if (!isSupabaseConfigured()) {

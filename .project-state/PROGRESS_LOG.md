@@ -35,3 +35,12 @@
 - E6: `/verify/[code]` verifica firma Ed25519, caché de 5 minutos y credencial demo.
 - E7: cola offline al abrir y en `window.online`, más `navigator.storage.persist()`.
 - E9: viewport 375×812 y recorrido con traducción de error.
+
+## 2026-12-31 — Reparación de autenticación y acceso al catálogo
+
+- El callback PKCE escribía cookies en una respuesta y redirigía con otra; además `getURL()` podía mandar el retorno a `*.git-main-*.vercel.app`.
+- `src/proxy.ts` usaba solo `getClaims()` y bloqueaba `/aprender`.
+- `/login` no mostraba `?error=`. El registro no distinguía `session === null`.
+- El catálogo, el glosario y el Módulo 0 quedan explorables; el progreso se sincroniza si hay sesión.
+- `GET /api/health` informa flags booleanos y el estado de tablas.
+- `pnpm verify:checkpoint` volvió a quedar en verde.

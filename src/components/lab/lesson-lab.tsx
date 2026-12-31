@@ -144,7 +144,7 @@ export function LessonLab({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 md:pb-0">
       <div className="flex gap-2 md:hidden">
         {(["teoria", "codigo", "consola"] as const).map((item) => (
           <button
