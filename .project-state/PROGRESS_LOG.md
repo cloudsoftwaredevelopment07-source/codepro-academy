@@ -1,37 +1,60 @@
-# Bitácora de progreso — CodePro Academy
+# Bitácora de progreso — CodePro Academy v2
 
-## 2026-12-31 — Sesión inicializadora
+## 2026-12-31 — Paso 0: Limpieza y gobernanza
 
-- Repositorio de partida: commit inicial con README y `.gitignore`. Sin `package.json` previo.
-- Caso A del protocolo: se crea gobernanza (`AGENTS.md`, reglas Cursor, contrato, hitos, hooks, checkpoint).
-- Rama de trabajo: `cursor/codepro-academy-platform-d241`.
-- Hito E1 marcado `in_progress`.
+- Rama creada desde `origin/main`: `cursor/rebuild-codepro-academy-d241`.
+- Código previo eliminado (`src/`, `public/`, `.project-state/`, `e2e/`, `tests/`, `scripts/`, `supabase/`, `.github/`), preservando `.git/`, `.gitignore`, `vercel.json` (`"framework": "nextjs"`) y dependencias.
+- Creados `AGENTS.md`, `.project-state/FEATURE_LIST.json` (`H1`..`H6`), `.project-state/PROGRESS_LOG.md` y `scripts/verify-checkpoint.mjs`.
+- Inicio de Hito H1.
 
-## 2026-12-31 — E1 a E9
+## 2026-12-31 — H1 verificado
 
-- E1: Next.js 16, `src/proxy.ts`, auth correo/Google, layout mobile-first, migración profiles/user_progress.
-- E2: currículo M0–M7, 15 lecciones, 30 términos, dashboard, aprender, glosario y popover.
-- E3: CodeMirror 6, barra de símbolos, Parsons, IndexedDB, visualViewport.
-- E4: Pyodide worker, OnlineCompiler, `/api/execute`, 45 reglas de traducción.
-- E5: ejercicios ocultos, `/api/submit`, antitrampas, flujo PRIMM.
-- E6: OB3 Ed25519, PNG iTXt, PDF con QR, LinkedIn, `/verify/[code]`.
-- E7: PWA Serwist, cola offline idempotente, panel `/admin`, contenido piloto completo.
-- E8: privacidad Ley 787/GDPR/COPPA, headers, workflows CI/migraciones/respaldos.
-- E9: Playwright 320/375/768/1280, README y checklist de despliegue.
-- `pnpm verify:checkpoint` queda como puerta final de esta sesión.
+- Implementado Next.js 16 con `src/proxy.ts` (sin `middleware.ts`), puente de variables `NEXT_PUBLIC_*`/`VITE_*` y `GET /api/health`.
+- Construida landing comercial dark (`/`) con comparador interactivo en vivo Python 3.14 / Java 25 LTS (JEP 512) / C# 14, metodología PRIMM + Ondas Semánticas, mapa interactivo M0–M7, muestra del Glosario Vivo y tarjeta Open Badges 3.0.
+- Implementado auth sin fricción (`/registro` con auto-ingreso a `/dashboard`, `/login`, `/recuperar-contrasena`, `/auth/callback` escribiendo cookies sobre la misma `NextResponse.redirect`) con tolerancia a `public.profiles` aún no migrada.
+- Construido `AppShell` laptop-first con sidebar bidireccional colapsable (`264px` ↔ `64px`, `Ctrl/Cmd+B`, drawer móvil + barra inferior), `/dashboard`, `/aprender`, `/glosario`, `/certificados`, `/perfil`, `/privacidad` y `/terminos`.
+- Migración idempotente `supabase/migrations/0001_core_profiles_progress.sql`.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, 5/5 tests, build Next.js 16).
 
-## 2026-12-31 — Corrección CI
+## 2026-12-31 — H2 verificado
 
-- El job `verify` falló porque `pnpm/action-setup` recibía `version: 10` y `package.json` ya declara `packageManager: pnpm@10.33.4`.
-- Se eliminó la versión duplicada del workflow para que CI use la versión fijada en el repositorio.
-- El segundo run falló en `tsc` porque `LayoutProps` solo existe tras generar `.next/types`. El layout ahora tipa `children` con `ReactNode` y `pnpm typecheck` ejecuta `next typegen` antes de `tsc`.
+- Migración idempotente `supabase/migrations/0002_curriculum_glossary.sql` (`tracks`, `modules`, `sections`, `lessons`, `glossary_terms` con GIN español, `lesson_glossary_links`, `user_lesson_progress` con RLS `(select auth.uid())`).
+- Catálogo pedagógico validado con Zod (`pnpm validate:content`) y sincronizado en `supabase/seed.sql`: 3 rutas, 8 módulos (M0–M7), 12 lecciones completas (M0: 3, M1: 4, M2: 2, M3: 3) y 30 términos reales del Glosario Vivo con los 5 bloques obligatorios.
+- Implementados `/aprender`, `/aprender/[moduleSlug]/[lessonSlug]` (breadcrumbs, progreso visual, Onda Semántica, estaciones PRIMM, Tarjetas de Falso Amigo, `<GlossaryPopover>` desktop/móvil y footer persistente `← Lección anterior` / `Completar y avanzar →` / `Siguiente lección →`), `/glosario` y `GET/POST /api/progress`.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 8/8 tests, build Next.js 16).
 
-## 2026-12-31 — Auditoría E1 y cierre de huecos E2–E9
+## 2026-12-31 — H3 verificado
 
-- Fase 0: `src/proxy.ts`, `vercel.json`, puente VITE, hooks y checkpoint en verde. Playwright 320/375: `/`, `/login`, `/privacidad`, `/terminos` y `/api/health` sin 500 ni scroll horizontal.
-- E2: popover de glosario responsive, persistencia `/api/progress` y `seed.sql` completo.
-- E3: Parsons operable por teclado; preferencias de ligaduras y contraste.
-- E4: worker público `/pyodide-worker.js` y traducción pedagógica en consola.
-- E6: `/verify/[code]` verifica firma Ed25519, caché de 5 minutos y credencial demo.
-- E7: cola offline al abrir y en `window.online`, más `navigator.storage.persist()`.
-- E9: viewport 375×812 y recorrido con traducción de error.
+- Implementado `<CodeWorkspace>` con divisores arrastrables horizontal (Teoría | Editor+Consola) y vertical (Editor | Consola) en laptop, y pestañas limpias (*Teoría / Código / Consola*) en móvil.
+- Implementado `<CodeLabEditor>` sobre **CodeMirror 6** (sin Monaco) con `Compartment` para conmutación dinámica Python 3.14 / Java 25 / C# 14 (`@replit/codemirror-lang-csharp` + fallback `clike`), tema dark, `JetBrains Mono` con ligaduras desactivadas por defecto (conmutable), tamaño de fuente, Restablecer, Copiar y diagnósticos `@codemirror/lint`.
+- Auto-guardado silencioso (`debounce` 800 ms) hacia IndexedDB (`idb`) + `POST /api/progress` con badge pasivo `● Sincronizado` / `Guardando...` (cero botones de guardado en dispositivo).
+- Implementados `<MobileSymbolBar>` (`>= 44×44 px`) con `useVisualViewportInset` y `<ParsonsExercise>` operable por drag-and-drop, botones táctiles y teclado.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 11/11 tests, build Next.js 16).
+
+## 2026-12-31 — H4 verificado
+
+- Implementada interfaz `CodeExecutionProvider` con `PyodideWorkerRunner` (`public/pyodide-worker.js`, `stdin` precargable para `input()` sin COOP/COEP y timeout duro 10 s) y `OnlineCompilerProvider` en `POST /api/execute` (auth + Zod + rate limit Upstash/memoria + degradación HTTP 503 amigable).
+- Implementado traductor determinista `src/lib/errors/translator.ts` con 48 reglas verificadas para Python 3.14, Java 25 y C# 14 inyectadas en `@codemirror/lint` y tarjetas pedagógicas con enlace directo al glosario.
+- Migración idempotente `supabase/migrations/0003_exercises_submissions.sql` con RLS bloqueando `is_hidden = true` para `anon`/`authenticated`.
+- Implementado calificador seguro `POST /api/submit` con lectura de pruebas ocultas solo en servidor (`SUPABASE_SECRET_KEY`), motor antitrampas (`cheat_detected` para `no_report` y `sys.exit`/`System.exit`/`Environment.Exit`), compuerta PRIMM Predict → Run y actualización automática de progreso.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 15/15 tests, build Next.js 16).
+
+## 2026-12-31 — H5 verificado
+
+- Migración idempotente `supabase/migrations/0004_credentials_privacy.sql` (`badge_templates`, `revocation_lists`, `issued_credentials`, RPC pública `get_public_credential`) y consolidación total en `supabase/APPLY_ALL_IDEMPOTENT.sql`.
+- Implementados `GET /.well-known/did.json` (`did:web` + clave pública Ed25519), `GET /api/credentials/status-list/[id]`, emisor JSON-LD Open Badges 3.0 / W3C VC 2.0 con contextos offline (`credentials/v2` → `ob/v3p0`), `validFrom`, `identityHash` SHA-256 con sal, alineación DigComp 3.0 / CS2023 / SFIA 9 (`PROG` N2+) y firma `eddsa-rdfc-2022`.
+- Implementados horneado PNG `iTXt` (`openbadgecredential`) en `GET /api/credentials/[code]/png`, certificado PDF con QR mediante `@react-pdf/renderer` (sin Puppeteer) en `GET /api/credentials/[code]/pdf` y enlace oficial para LinkedIn.
+- Implementados `/certificados` (billetera con progreso y emisión), `/verify/[code]` (verificación pública criptográfica), `/perfil/privacidad`, `GET /api/privacy/export` y `POST /api/privacy/delete-account` con opción de revocación.
+- Configurada PWA segura (`src/app/manifest.ts`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/sw.js` sin cachear respuestas privadas).
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 19/19 tests, build Next.js 16).
+
+## 2026-12-31 — H6 verificado
+
+- Creado workflow CI `.github/workflows/ci.yml` (`pnpm verify:checkpoint` + Playwright E2E multi-dispositivo).
+- Creada y ejecutada suite Playwright E2E real `e2e/codepro-audit.spec.ts` sobre servidor compilado (`pnpm build && pnpm start`) en `laptop-1280` (`1280×800`), `tablet-768` (`768×1024`), `mobile-375` (`375×812`) y `mobile-320` (`320×568`): 28/28 pruebas en verde (0 fallos, 0 omitidas).
+- Detectado y corregido durante E2E móvil: desbordamiento en columnas de grid sin `min-w-0` dentro de `<ParsonsExercise>` y superposición del footer sticky sobre la barra inferior fija en pantallas `< 768px`.
+- Verificados explícitamente los 7 requisitos obligatorios: Landing interactiva sin errores de consola, separación limpia `/registro` vs `/login`, sidebar bidireccional (`264px` ↔ `64px`, `Ctrl+B` y drawer móvil), ausencia total de `"Guardar progreso en este dispositivo"`, navegación secuencial de lecciones, CodeMirror 6 + Parsons + Glosario sin scroll horizontal en `320px`, y verificación OB 3.0 `/verify/[code]` + PDF con QR + prohibiciones técnicas.
+
+
+
+

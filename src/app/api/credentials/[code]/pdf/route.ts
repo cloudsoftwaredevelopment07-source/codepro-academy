@@ -1,23 +1,38 @@
-import { renderCertificatePdf } from "@/lib/credentials/pdf-certificate";
-import { getURLOrigin } from "@/lib/auth/get-url";
+import { NextResponse, type NextRequest } from "next/server";
+import { originFromIncomingRequest } from "@/lib/auth/get-url";
+import { buildDidWebId } from "@/lib/credentials/did";
+import { renderCertificatePdfBuffer } from "@/lib/credentials/pdf-certificate";
+import { getPublicCredentialByCode } from "@/lib/credentials/store";
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ code: string }> },
-) {
-  const { code } = await context.params;
-  const pdf = await renderCertificatePdf({
-    studentName: "Estudiante CodePro",
-    achievement: "Competencia verificable",
-    alignments: ["DigComp 3.0 · 3.4", "CS2023 SDF", "SFIA 9 PROG 2"],
-    verificationCode: code,
-    verifyUrl: `${getURLOrigin()}/verify/${code}`,
+export const dynamic = "force-dynamic";
+
+type Params = Promise<{ code: string }>;
+
+export async function GET(request: NextRequest, { params }: { params: Params }) {
+  const { code } = await params;
+  const origin = originFromIncomingRequest(request);
+  const record = await getPublicCredentialByCode(code, origin);
+
+  if (!record) {
+    return NextResponse.json({ error: "Credencial no encontrada." }, { status: 404 });
+  }
+
+  const verifyUrl = `${origin}/verify/${record.verificationCode}`;
+  const pdfBuffer = await renderCertificatePdfBuffer({
+    recipientName: record.recipientDisplayName,
+    template: record.template,
+    verificationCode: record.verificationCode,
+    verifyUrl,
+    issuedAtIso: record.issuedAt,
+    issuerDid: buildDidWebId(origin),
   });
 
-  return new Response(new Uint8Array(pdf), {
+  return new NextResponse(new Uint8Array(pdfBuffer), {
+    status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="codepro-${code}.pdf"`,
+      "Content-Disposition": `inline; filename="codepro-${record.verificationCode}.pdf"`,
+      "Cache-Control": "private, max-age=60",
     },
   });
 }

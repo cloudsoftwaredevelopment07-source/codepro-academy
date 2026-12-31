@@ -1,176 +1,115 @@
+import type { Language } from "@/content/schemas";
 import { getOnlineCompilerApiKey } from "@/lib/env";
-import { translateMany } from "@/lib/errors/translator";
 import type {
   CodeExecutionProvider,
-  ExecuteRequest,
-  ExecuteResponse,
-  ExecutionLanguage,
-  TestSuiteRequest,
-  TestSuiteResponse,
+  ExecutionRequest,
+  ExecutionResult,
 } from "@/lib/execution/types";
 
-const COMPILERS: Record<ExecutionLanguage, string> = {
+const COMPILER_IDS: Record<Language, string> = {
   python: "python-3.14",
   java: "openjdk-25",
-  csharp: "dotnet-csharp-10",
+  csharp: "dotnet-10",
 };
 
-const TEST_COMPILERS: Record<ExecutionLanguage, string> = {
-  python: "python-3.14-tests",
-  java: "openjdk-25-tests",
-  csharp: "dotnet-csharp-10-tests",
-};
+const COMPILER_ENDPOINT = "https://api.onlinecompiler.io/api/run-code-sync/";
 
-const PRESETS = {
-  pytest: "pytest",
-  junit5: "junit",
-  xunit: "xunit",
-} as const;
-
-function missingKeyResponse(): ExecuteResponse {
-  return {
-    stdout: "",
-    stderr:
-      "El laboratorio remoto aún no está configurado. Falta ONLINECOMPILER_API_KEY. Python sigue disponible en el navegador con Pyodide.",
-    compileOutput: "",
-    exitCode: 503,
-    durationMs: 0,
-    diagnostics: [],
-    provider: "onlinecompiler-unconfigured",
-  };
+interface OnlineCompilerPayload {
+  output?: string;
+  error?: string;
+  status?: string;
+  exit_code?: number;
 }
 
 export class OnlineCompilerProvider implements CodeExecutionProvider {
-  async runExploratory(request: ExecuteRequest): Promise<ExecuteResponse> {
-    const apiKey = getOnlineCompilerApiKey();
-    if (!apiKey) {
-      return missingKeyResponse();
-    }
+  readonly name = "online-compiler";
 
-    const started = Date.now();
-    const response = await fetch("https://api.onlinecompiler.io/api/run-code-sync/", {
-      method: "POST",
-      headers: {
-        Authorization: apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        compiler: COMPILERS[request.language],
-        code: request.code,
-        input: request.stdin ?? "",
-        time_limit: 10,
-        files: request.files?.map((file) => ({
-          name: file.name,
-          content: file.content,
-        })),
-      }),
-    });
-
-    if (!response.ok) {
-      return {
-        stdout: "",
-        stderr: "El servicio de ejecución remota no respondió correctamente.",
-        compileOutput: "",
-        exitCode: response.status,
-        durationMs: Date.now() - started,
-        diagnostics: [],
-        provider: "onlinecompiler",
-      };
-    }
-
-    const payload: unknown = await response.json();
-    const data = payload as {
-      output?: string;
-      error?: string;
-      exit_code?: number;
-    };
-    const stderr = data.error ?? "";
-    return {
-      stdout: data.output ?? "",
-      stderr,
-      compileOutput: stderr,
-      exitCode: data.exit_code ?? 1,
-      durationMs: Date.now() - started,
-      diagnostics: translateMany(stderr),
-      provider: "onlinecompiler",
-    };
+  supports(language: Language): boolean {
+    return language === "python" || language === "java" || language === "csharp";
   }
 
-  async runTestSuite(request: TestSuiteRequest): Promise<TestSuiteResponse> {
+  isConfigured(): boolean {
+    return Boolean(getOnlineCompilerApiKey());
+  }
+
+  async execute(request: ExecutionRequest): Promise<ExecutionResult> {
     const apiKey = getOnlineCompilerApiKey();
+    const startedAt = Date.now();
+
     if (!apiKey) {
       return {
-        reportPresent: false,
-        prematureExit: false,
-        tests: [],
-        compileOutput: "",
         stdout: "",
-        stderr: "Falta ONLINECOMPILER_API_KEY para calificar entregas remotas.",
+        stderr:
+          "El motor remoto para Java 25 / C# 14 no está configurado todavía (falta ONLINECOMPILER_API_KEY en el servidor).",
         exitCode: 503,
         durationMs: 0,
+        timedOut: false,
+        provider: "online-compiler",
+        unavailableReason: "ONLINECOMPILER_API_KEY_MISSING",
       };
     }
 
-    const started = Date.now();
-    const response = await fetch("https://api.onlinecompiler.io/api/run-tests/", {
-      method: "POST",
-      headers: {
-        Authorization: apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        compiler: TEST_COMPILERS[request.language],
-        suite: { preset: PRESETS[request.framework] },
-        files: request.files,
-        time_limit: 20,
-      }),
-    });
+    const controller = new AbortController();
+    const timeoutMs = request.timeoutMs ?? 12_000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    const payload: unknown = await response.json();
-    const data = payload as {
-      verdict?: string;
-      tests?: Array<{ name?: string; status?: string; message?: string | null }>;
-      run?: { exit_code?: number; output?: string; error?: string };
-    };
+    try {
+      const response = await fetch(COMPILER_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: apiKey,
+        },
+        body: JSON.stringify({
+          compiler: COMPILER_IDS[request.language],
+          code: request.code,
+          input: request.stdin ?? "",
+        }),
+        signal: controller.signal,
+      });
 
-    const tests = (data.tests ?? []).map((item) => {
-      const status: "passed" | "failed" | "error" | "skipped" =
-        item.status === "passed" || item.status === "failed" || item.status === "skipped"
-          ? item.status
-          : "error";
+      if (!response.ok) {
+        const text = await response.text().catch(() => "");
+        return {
+          stdout: "",
+          stderr: `El compilador remoto respondió HTTP ${response.status}. ${text.slice(0, 240)}`.trim(),
+          exitCode: response.status,
+          durationMs: Date.now() - startedAt,
+          timedOut: false,
+          provider: "online-compiler",
+        };
+      }
+
+      const data = (await response.json()) as OnlineCompilerPayload;
+      const exitCode =
+        typeof data.exit_code === "number"
+          ? data.exit_code
+          : data.error && data.error.trim().length > 0
+            ? 1
+            : 0;
+
       return {
-        name: item.name ?? "sin_nombre",
-        status,
-        message: item.message ?? null,
+        stdout: (data.output ?? "").trimEnd(),
+        stderr: (data.error ?? "").trim(),
+        exitCode,
+        durationMs: Date.now() - startedAt,
+        timedOut: data.status === "timeout",
+        provider: "online-compiler",
       };
-    });
-
-    return {
-      reportPresent: data.verdict !== "no_report" && tests.length > 0,
-      prematureExit: data.verdict === "no_report",
-      tests,
-      compileOutput: data.run?.error ?? "",
-      stdout: data.run?.output ?? "",
-      stderr: data.run?.error ?? "",
-      exitCode: data.run?.exit_code ?? 1,
-      durationMs: Date.now() - started,
-    };
-  }
-
-  async healthCheck() {
-    const apiKey = getOnlineCompilerApiKey();
-    if (!apiKey) {
-      return { ok: false, detail: "missing_env" };
+    } catch (err) {
+      const aborted = err instanceof Error && err.name === "AbortError";
+      return {
+        stdout: "",
+        stderr: aborted
+          ? "TimeoutError: La compilación o ejecución remota superó el límite de tiempo."
+          : "No pudimos conectar con el servicio de compilación remoto en este momento.",
+        exitCode: aborted ? 124 : 503,
+        durationMs: Date.now() - startedAt,
+        timedOut: aborted,
+        provider: "online-compiler",
+      };
+    } finally {
+      clearTimeout(timer);
     }
-    return { ok: true, detail: "configured" };
   }
-}
-
-let provider: OnlineCompilerProvider | null = null;
-
-export function getOnlineCompilerProvider(): OnlineCompilerProvider {
-  if (!provider) {
-    provider = new OnlineCompilerProvider();
-  }
-  return provider;
 }

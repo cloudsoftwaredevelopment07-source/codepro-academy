@@ -1,68 +1,58 @@
 import { redirect } from "next/navigation";
+import { loadProfile, type ProfileRecord } from "@/lib/auth/profile";
+import { readSessionUser, type SessionUser } from "@/lib/auth/session";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/env";
 
-export type AuthUser = {
-  id: string;
-  email: string | null;
-};
+export type AuthUser = SessionUser;
+
+export async function getAuthenticatedUser(): Promise<AuthUser | null> {
+  if (!isSupabaseConfigured()) {
+    return null;
+  }
+  const supabase = await createClient();
+  if (!supabase) {
+    return null;
+  }
+  return readSessionUser(supabase);
+}
 
 export async function getOptionalUser(): Promise<AuthUser | null> {
   if (!isSupabaseConfigured()) {
-    // Sin Supabase, la academia sigue usable en modo demostración local.
-    return { id: "local-demo-user", email: "demo@codepro.local" };
-  }
-
-  const supabase = await createClient();
-  if (!supabase) {
-    return null;
-  }
-
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const subject = claimsData?.claims?.sub;
-  if (typeof subject === "string" && subject.length > 0) {
-    const emailClaim = claimsData?.claims?.email;
     return {
-      id: subject,
-      email: typeof emailClaim === "string" ? emailClaim : null,
+      id: "demo-student",
+      email: "estudiante@codepro.academy",
+      fullName: "Estudiante Demo",
+      avatarUrl: null,
     };
   }
+  return getAuthenticatedUser();
+}
 
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return null;
+export async function requireUser(nextPath = "/dashboard"): Promise<{
+  user: AuthUser;
+  profile: ProfileRecord;
+  schemaMissing: boolean;
+}> {
+  const user = await getOptionalUser();
+  if (!user) {
+    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   }
-
+  const loaded = await loadProfile(user);
   return {
-    id: userData.user.id,
-    email: userData.user.email ?? null,
+    user,
+    profile: loaded.profile,
+    schemaMissing: loaded.schemaMissing,
   };
 }
 
-export async function requireUser(): Promise<AuthUser> {
-  const user = await getOptionalUser();
-  if (!user) {
-    redirect("/login");
-  }
-  return user;
-}
-
-export async function requireAdmin(): Promise<AuthUser> {
-  const user = await requireUser();
-  const supabase = await createClient();
-  if (!supabase) {
-    return user;
-  }
-
-  const { data } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (!data || data.role !== "admin") {
+export async function requireAdmin(): Promise<{
+  user: AuthUser;
+  profile: ProfileRecord;
+}> {
+  const { user, profile, schemaMissing } = await requireUser("/dashboard");
+  if (schemaMissing || profile.role !== "admin") {
     redirect("/dashboard");
   }
-
-  return user;
+  return { user, profile };
 }

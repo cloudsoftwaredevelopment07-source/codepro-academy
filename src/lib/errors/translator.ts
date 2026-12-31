@@ -1,92 +1,637 @@
-import type { PedagogicalDiagnostic } from "@/lib/execution/types";
+import type { Language } from "@/content/schemas";
 
-type Rule = {
-  id: string;
-  pattern: RegExp;
-  quePaso: string;
-  analogiaRapida: string;
-  queRevisar: string;
-  glossarySlug: string | null;
-};
-
-export const ERROR_RULES: Rule[] = [
-  { id: "py-syntax", pattern: /SyntaxError/i, quePaso: "Python no pudo leer la instrucción porque la sintaxis está incompleta o mal escrita.", analogiaRapida: "Es como una oración sin punto o con una palabra en el sitio equivocado.", queRevisar: "Revisa paréntesis, comillas y dos puntos al final de if, for, while o def.", glossarySlug: "algoritmo" },
-  { id: "py-colon", pattern: /expected ':'/i, quePaso: "Faltan los dos puntos que abren un bloque en Python.", analogiaRapida: "Los dos puntos son la puerta del bloque; sin ellos Python no sabe dónde empieza.", queRevisar: "Añade : al final de if, elif, else, for, while, def o class.", glossarySlug: "condicional" },
-  { id: "py-indent-expected", pattern: /IndentationError: expected an indented block/i, quePaso: "Python esperaba un bloque indentado y encontró una línea al mismo nivel.", analogiaRapida: "Abriste una puerta y no entraste a la habitación.", queRevisar: "Indenta el cuerpo de if, for, while o def con cuatro espacios.", glossarySlug: "condicional" },
-  { id: "py-indent-unexpected", pattern: /IndentationError: unexpected indent/i, quePaso: "Hay una indentación que no corresponde a ningún bloque abierto.", analogiaRapida: "Moviste un mueble a una habitación que no existe.", queRevisar: "Alinea la línea con el bloque correcto o elimina espacios de más.", glossarySlug: "alcance" },
-  { id: "py-tab", pattern: /TabError/i, quePaso: "Se mezclaron tabuladores y espacios en la indentación.", analogiaRapida: "Usaste dos reglas distintas para medir el mismo estante.", queRevisar: "Usa solo espacios, preferiblemente cuatro por nivel.", glossarySlug: "alcance" },
-  { id: "py-name", pattern: /NameError/i, quePaso: "Usaste un nombre que Python todavía no conoce.", analogiaRapida: "Llamaste a alguien por un nombre que nadie ha presentado.", queRevisar: "Revisa mayúsculas, que la variable exista antes de usarla y que no haya un error de tipeo.", glossarySlug: "variable" },
-  { id: "py-type-operand", pattern: /TypeError: unsupported operand/i, quePaso: "Intentaste una operación entre tipos que no se pueden combinar.", analogiaRapida: "Sumaste litros con nombres de personas.", queRevisar: "Convierte los valores al tipo correcto antes de operar.", glossarySlug: "tipo-de-dato" },
-  { id: "py-type-call", pattern: /TypeError: .*not callable/i, quePaso: "Intentaste llamar como función algo que no es una función.", analogiaRapida: "Pulsaste el timbre de un objeto que no tiene puerta.", queRevisar: "Comprueba si reasignaste el nombre de una función o si faltan corchetes en lugar de paréntesis.", glossarySlug: "funcion" },
-  { id: "py-type-arg", pattern: /missing .* required positional argument/i, quePaso: "Llamaste a una función sin todos los argumentos obligatorios.", analogiaRapida: "Pediste un envío sin decir la dirección.", queRevisar: "Compara la llamada con la lista de parámetros.", glossarySlug: "parametro-vs-argumento" },
-  { id: "py-index", pattern: /IndexError/i, quePaso: "Pediste una posición que no existe en la lista.", analogiaRapida: "Buscaste el asiento 10 en una fila de 3 sillas.", queRevisar: "Recuerda que el primer índice es 0 y el último es longitud menos uno.", glossarySlug: "indice" },
-  { id: "py-key", pattern: /KeyError/i, quePaso: "Buscaste una clave que el diccionario no tiene.", analogiaRapida: "Abriste el archivador y pediste una etiqueta inexistente.", queRevisar: "Comprueba la clave con in o usa get si puede faltar.", glossarySlug: "diccionario" },
-  { id: "py-value-literal", pattern: /ValueError: invalid literal/i, quePaso: "Intentaste convertir un texto que no representa el tipo pedido.", analogiaRapida: "Quisiste leer 'hola' como si fuera un número de casa.", queRevisar: "Valida la entrada antes de usar int() o float().", glossarySlug: "tipo-de-dato" },
-  { id: "py-value-unpack", pattern: /too many values to unpack/i, quePaso: "Intentaste repartir más valores de los nombres disponibles.", analogiaRapida: "Había cuatro platos y solo tres puestos en la mesa.", queRevisar: "Ajusta la cantidad de variables o revisa qué devolvió la expresión.", glossarySlug: "variable" },
-  { id: "py-zero", pattern: /ZeroDivisionError/i, quePaso: "El programa intentó dividir entre cero.", analogiaRapida: "Repartir galletas entre cero personas no tiene sentido.", queRevisar: "Comprueba el divisor antes de dividir.", glossarySlug: "entero" },
-  { id: "py-attr", pattern: /AttributeError/i, quePaso: "El objeto no tiene el atributo o método que pediste.", analogiaRapida: "Le pediste a una bicicleta que abriera las puertas.", queRevisar: "Revisa el tipo real del valor y el nombre del método.", glossarySlug: "objeto" },
-  { id: "py-recursion", pattern: /RecursionError/i, quePaso: "Una función se llamó a sí misma demasiadas veces.", analogiaRapida: "Dos espejos enfrentados sin un punto de parada.", queRevisar: "Añade un caso base que detenga la recursión.", glossarySlug: "funcion" },
-  { id: "py-unbound", pattern: /UnboundLocalError/i, quePaso: "Usaste una variable local antes de asignarle un valor.", analogiaRapida: "Abriste un cuaderno por una página que todavía está en blanco.", queRevisar: "Asigna la variable antes de leerla o declara global si esa es la intención.", glossarySlug: "alcance" },
-  { id: "py-module", pattern: /ModuleNotFoundError/i, quePaso: "Python no encontró el módulo que intentaste importar.", analogiaRapida: "Pediste un cajón de herramientas que no está en el taller.", queRevisar: "Revisa el nombre del módulo y si está disponible en este entorno.", glossarySlug: "modulo" },
-  { id: "py-file", pattern: /FileNotFoundError/i, quePaso: "El programa buscó un archivo que no existe en esa ruta.", analogiaRapida: "Fuiste a un estante vacío con la etiqueta correcta pero sin el libro.", queRevisar: "Comprueba el nombre y la carpeta del archivo.", glossarySlug: "modulo" },
-  { id: "py-eof", pattern: /EOFError/i, quePaso: "input() no recibió los datos que el programa esperaba.", analogiaRapida: "El programa hizo una pregunta y nadie contestó.", queRevisar: "Escribe las líneas necesarias en el panel de datos de entrada.", glossarySlug: "funcion" },
-  { id: "java-symbol", pattern: /cannot find symbol/i, quePaso: "Java no encuentra una variable, método o clase con ese nombre.", analogiaRapida: "Buscaste una calle que no está en el mapa del compilador.", queRevisar: "Revisa mayúsculas, declaraciones e imports.", glossarySlug: "variable" },
-  { id: "java-semicolon", pattern: /';' expected/i, quePaso: "Falta un punto y coma al final de una instrucción Java.", analogiaRapida: "La frase quedó sin punto final.", queRevisar: "Añade ; al terminar declaraciones y llamadas.", glossarySlug: "compilacion" },
-  { id: "java-incompatible", pattern: /incompatible types/i, quePaso: "Asignaste un valor de un tipo a una variable de otro tipo incompatible.", analogiaRapida: "Intentaste guardar un texto en una casilla que solo admite números.", queRevisar: "Revisa el tipo declarado y el valor asignado.", glossarySlug: "tipado-estatico-dinamico" },
-  { id: "java-npe", pattern: /NullPointerException/i, quePaso: "Usaste una referencia que en ese momento no apunta a ningún objeto.", analogiaRapida: "Intentaste abrir una puerta con una llave que no existe.", queRevisar: "Comprueba que el objeto se creó antes de usarlo.", glossarySlug: "referencia" },
-  { id: "java-array", pattern: /ArrayIndexOutOfBoundsException/i, quePaso: "Pediste una posición fuera del arreglo.", analogiaRapida: "Buscaste un asiento que no existe en esa fila.", queRevisar: "Revisa el índice y la longitud del arreglo.", glossarySlug: "indice" },
-  { id: "java-return", pattern: /missing return statement/i, quePaso: "Un método que promete devolver un valor termina sin return.", analogiaRapida: "La máquina terminó el trabajo y no entregó el producto.", queRevisar: "Añade return en todos los caminos del método.", glossarySlug: "retorno-vs-impresion" },
-  { id: "java-init", pattern: /might not have been initialized/i, quePaso: "Usaste una variable local antes de asignarle un valor.", analogiaRapida: "Abriste un casillero que todavía no tiene contenido.", queRevisar: "Asigna la variable en todos los caminos antes de leerla.", glossarySlug: "variable" },
-  { id: "java-main", pattern: /compact source file does not have main method|does not have a main method/i, quePaso: "Java no encontró el método main para empezar el programa.", analogiaRapida: "El edificio no tiene puerta de entrada.", queRevisar: "En Java 25 puedes usar void main() en un archivo fuente compacto.", glossarySlug: "funcion" },
-  { id: "java-class", pattern: /class, interface, enum, or record expected/i, quePaso: "El compilador esperaba una declaración de tipo y encontró otra cosa.", analogiaRapida: "El formulario pedía el nombre del plano y recibió una instrucción suelta.", queRevisar: "Revisa si el archivo compacto o la clase están bien formados.", glossarySlug: "clase" },
-  { id: "java-eof", pattern: /reached end of file while parsing/i, quePaso: "El archivo terminó antes de cerrar un bloque o un paréntesis.", analogiaRapida: "La receta se cortó a mitad de una frase.", queRevisar: "Cuenta llaves, paréntesis y comillas.", glossarySlug: "compilacion" },
-  { id: "java-illegal", pattern: /illegal start of expression/i, quePaso: "Java encontró un símbolo donde no puede empezar una expresión.", analogiaRapida: "Empezaste una oración con un signo de puntuación suelto.", queRevisar: "Revisa operadores, llaves y puntos y coma cercanos.", glossarySlug: "compilacion" },
-  { id: "cs-1002", pattern: /CS1002/i, quePaso: "Falta un punto y coma en C#.", analogiaRapida: "La instrucción quedó sin cierre.", queRevisar: "Añade ; al final de la línea señalada.", glossarySlug: "compilacion" },
-  { id: "cs-0103", pattern: /CS0103/i, quePaso: "C# no encuentra el nombre que usaste.", analogiaRapida: "Llamaste a una variable que no está en esta habitación.", queRevisar: "Declara el nombre o revisa el alcance y las mayúsculas.", glossarySlug: "alcance" },
-  { id: "cs-0029", pattern: /CS0029/i, quePaso: "No se puede convertir implícitamente un tipo a otro.", analogiaRapida: "Intentaste meter un texto en una casilla numérica.", queRevisar: "Convierte el valor o cambia el tipo declarado.", glossarySlug: "tipado-estatico-dinamico" },
-  { id: "cs-0161", pattern: /CS0161/i, quePaso: "No todos los caminos del método devuelven un valor.", analogiaRapida: "Algunas salidas de la máquina no entregan el producto.", queRevisar: "Añade return en cada rama.", glossarySlug: "retorno-vs-impresion" },
-  { id: "cs-0165", pattern: /CS0165/i, quePaso: "Usaste una variable local sin asignar.", analogiaRapida: "Leíste una hoja en blanco.", queRevisar: "Asigna la variable antes de usarla.", glossarySlug: "variable" },
-  { id: "cs-1513", pattern: /CS1513/i, quePaso: "Falta cerrar una llave.", analogiaRapida: "Dejaste una habitación sin puerta de salida.", queRevisar: "Cuenta las llaves de apertura y cierre.", glossarySlug: "alcance" },
-  { id: "cs-0117", pattern: /CS0117/i, quePaso: "El tipo no contiene el miembro que pediste.", analogiaRapida: "Buscaste un botón que ese aparato no tiene.", queRevisar: "Revisa el nombre del método o propiedad.", glossarySlug: "objeto" },
-  { id: "cs-nre", pattern: /NullReferenceException/i, quePaso: "Usaste una referencia nula como si fuera un objeto.", analogiaRapida: "Intentaste llamar a un teléfono que no está conectado.", queRevisar: "Crea el objeto o comprueba null antes de usarlo.", glossarySlug: "referencia" },
-  { id: "cs-index", pattern: /IndexOutOfRangeException/i, quePaso: "El índice está fuera de la colección.", analogiaRapida: "Pediste un asiento que no existe.", queRevisar: "Revisa el índice y Count o Length.", glossarySlug: "indice" },
-  { id: "cs-format", pattern: /FormatException/i, quePaso: "El texto no tiene el formato esperado para convertirlo.", analogiaRapida: "Intentaste leer una palabra como si fuera un número.", queRevisar: "Valida la entrada o usa TryParse.", glossarySlug: "cadena" },
-  { id: "cs-div0", pattern: /DivideByZeroException/i, quePaso: "Hubo una división entera entre cero.", analogiaRapida: "No se puede repartir entre cero personas.", queRevisar: "Comprueba el divisor antes de dividir.", glossarySlug: "entero" },
-  { id: "cs-0246", pattern: /CS0246/i, quePaso: "C# no encuentra el tipo o el espacio de nombres.", analogiaRapida: "Pediste un plano que no está en la carpeta del proyecto.", queRevisar: "Revisa using y el nombre del tipo.", glossarySlug: "modulo" },
-  { id: "cs-5001", pattern: /CS5001/i, quePaso: "El programa no tiene un punto de entrada válido.", analogiaRapida: "El edificio no tiene puerta principal.", queRevisar: "En C# 14 puedes usar instrucciones de nivel superior o un método Main.", glossarySlug: "funcion" },
-  { id: "timeout", pattern: /tiempo de espera|timeout|time.?limit/i, quePaso: "El programa tardó demasiado y se detuvo.", analogiaRapida: "Dejaste una olla al fuego y nadie la apagó.", queRevisar: "Revisa bucles que no avanzan hacia la condición de salida.", glossarySlug: "bucle" },
-];
-
-function extractLine(raw: string): number | null {
-  const match = raw.match(/line(?:a)?\s+(\d+)/i) ?? raw.match(/:(\d+):/);
-  if (!match?.[1]) return null;
-  return Number.parseInt(match[1], 10);
+export interface PedagogicalErrorCard {
+  ruleId: string;
+  language: Language;
+  title: string;
+  line: number | null;
+  whatHappened: string;
+  analogy: string;
+  whatToCheck: string[];
+  glossarySlug: string;
+  rawSummary: string;
 }
 
-export function translateError(raw: string): PedagogicalDiagnostic {
-  const rule = ERROR_RULES.find((item) => item.pattern.test(raw));
-  if (!rule) {
-    return {
-      quePaso: "El programa se detuvo con un error que todavía no tiene una ficha específica.",
-      linea: extractLine(raw),
-      analogiaRapida: "Es como una alarma genérica: hay que leer el mensaje original con calma.",
-      queRevisar: "Lee la última línea del error, ubica el número de línea y compara con el ejemplo de la lección.",
-      glossarySlug: "depuracion",
-      raw,
-    };
+interface ErrorRule {
+  id: string;
+  language: Language | "any";
+  pattern: RegExp;
+  title: string;
+  whatHappened: string;
+  analogy: string;
+  whatToCheck: string[];
+  glossarySlug: string;
+}
+
+/**
+ * 48 reglas deterministas (18 Python 3.14 + 15 Java 25 LTS + 15 C# 14)
+ * para convertir errores técnicos en tarjetas pedagógicas accionables en español.
+ */
+export const ERROR_RULES: ErrorRule[] = [
+  // ================= PYTHON 3.14 (18 reglas) =================
+  {
+    id: "py-syntax-colon",
+    language: "python",
+    pattern: /SyntaxError:.*expected ':'/i,
+    title: "Falta dos puntos (:) al final de la cabecera",
+    whatHappened: "Python esperaba el carácter `:` para abrir un bloque después de `if`, `elif`, `else`, `for`, `while` o `def`.",
+    analogy: "Como abrir un subtítulo sin anunciar que lo que sigue pertenece a esa sección.",
+    whatToCheck: [
+      "Revisa el final de la línea señalada y agrega `:`.",
+      "Verifica que no cerraste un paréntesis de menos antes del `:`.",
+    ],
+    glossarySlug: "condicional",
+  },
+  {
+    id: "py-syntax-generic",
+    language: "python",
+    pattern: /SyntaxError:/i,
+    title: "Error de sintaxis en Python",
+    whatHappened: "Python no pudo interpretar la estructura de la línea porque falta un símbolo, sobra un carácter o una palabra clave está mal escrita.",
+    analogy: "Una frase con comillas o paréntesis abiertos sin cerrar que impide leer dónde termina la idea.",
+    whatToCheck: [
+      "Comprueba paréntesis `()`, corchetes `[]` y comillas `' '` / `\" \"` en esa línea y en la anterior.",
+      "Si comparas igualdad usa `==`, no `=`.",
+    ],
+    glossarySlug: "expresion-vs-sentencia",
+  },
+  {
+    id: "py-indentation-error",
+    language: "python",
+    pattern: /IndentationError:/i,
+    title: "Error de indentación (sangría desalineada)",
+    whatHappened: "Un bloque en Python no está alineado con múltiplos consistentes de 4 espacios.",
+    analogy: "Una lista con viñetas desordenadas donde no se distingue qué punto pertenece a qué sección.",
+    whatToCheck: [
+      "Usa siempre 4 espacios por nivel tras `:`.",
+      "No mezcles espacios y tabulaciones en el mismo bloque.",
+    ],
+    glossarySlug: "algoritmo",
+  },
+  {
+    id: "py-tab-error",
+    language: "python",
+    pattern: /TabError:/i,
+    title: "Mezcla de tabulaciones y espacios",
+    whatHappened: "Python 3 prohíbe combinar caracteres Tab con espacios en la sangría del mismo archivo.",
+    analogy: "Medir una pared en centímetros y otra en pulgadas en el mismo plano.",
+    whatToCheck: ["Reemplaza las sangrías por bloques de 4 espacios usando la tecla Tab del editor."],
+    glossarySlug: "algoritmo",
+  },
+  {
+    id: "py-name-error",
+    language: "python",
+    pattern: /NameError: name '([^']+)' is not defined/i,
+    title: "Nombre o variable no definida",
+    whatHappened: "Intentaste usar una variable o función que aún no fue creada o tiene una letra diferente (mayúsculas/tildes).",
+    analogy: "Llamar por un apodo a alguien que no ha sido registrado en la lista de asistentes.",
+    whatToCheck: [
+      "Revisa la ortografía exacta (Python distingue `total` de `Total`).",
+      "Comprueba que definiste la variable antes de leerla y dentro del alcance adecuado.",
+    ],
+    glossarySlug: "variable",
+  },
+  {
+    id: "py-unbound-local",
+    language: "python",
+    pattern: /UnboundLocalError:/i,
+    title: "Variable local leída antes de asignarle valor",
+    whatHappened: "Dentro de una función modificas una variable con el mismo nombre que una externa, por lo que Python la trata como local desde el inicio.",
+    analogy: "Intentar leer una libreta personal nueva antes de haber escrito la primera línea en ella.",
+    whatToCheck: [
+      "Inicializa la variable dentro de la función o recíbela explícitamente como parámetro.",
+    ],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "py-type-error-concat",
+    language: "python",
+    pattern: /TypeError:.*(can only concatenate str|unsupported operand type)/i,
+    title: "Operación entre tipos incompatibles",
+    whatHappened: "Intentaste sumar o operar un texto (`str`) con un número (`int`/`float`) o con `None`.",
+    analogy: "Querer enchufar una manguera de agua en un contacto eléctrico.",
+    whatToCheck: [
+      "Usa f-strings `f\"Total: {valor}\"` para combinar texto y números.",
+      "Si el valor vino de una función, verifica que tenga `return` y no esté devolviendo `None`.",
+    ],
+    glossarySlug: "tipo-de-dato",
+  },
+  {
+    id: "py-type-error-callable",
+    language: "python",
+    pattern: /TypeError: '([^']+)' object is not callable/i,
+    title: "Intentaste llamar como función algo que no es función",
+    whatHappened: "Usaste paréntesis `()` sobre un dato (o sobrescribiste el nombre de una función con una variable, ej. `list = [1, 2]`).",
+    analogy: "Intentar marcar por teléfono a un cuaderno de papel.",
+    whatToCheck: [
+      "Revisa si llamaste a una variable con el mismo nombre de una función (`sum`, `list`, `str`).",
+      "Si querías multiplicar, escribe `*` explícitamente (`2 * (x + 1)`).",
+    ],
+    glossarySlug: "funcion",
+  },
+  {
+    id: "py-type-error-args",
+    language: "python",
+    pattern: /TypeError:.*(missing \d+ required positional|takes \d+ positional arguments)/i,
+    title: "Número incorrecto de argumentos al llamar la función",
+    whatHappened: "Pasaste más o menos argumentos de los parámetros que la función declara en su definición `def`.",
+    analogy: "Entregar solo 2 ingredientes a una receta que exige 3 obligatorios.",
+    whatToCheck: [
+      "Compara los parámetros de `def nombre(...)` con los valores enviados en la llamada.",
+    ],
+    glossarySlug: "funcion",
+  },
+  {
+    id: "py-value-error",
+    language: "python",
+    pattern: /ValueError:/i,
+    title: "Valor inválido para la operación",
+    whatHappened: "El tipo era aceptado (por ejemplo `str`), pero su contenido no puede convertirse o incumple una regla (ej. `int('hola')`).",
+    analogy: "Escribir la palabra 'azul' en un formulario donde piden tu edad numérica.",
+    whatToCheck: [
+      "Inspecciona el valor recibido antes de convertirlo con `int()` o `float()`.",
+      "Maneja entradas de usuario con `try / except ValueError:`.",
+    ],
+    glossarySlug: "excepcion",
+  },
+  {
+    id: "py-zero-division",
+    language: "python",
+    pattern: /ZeroDivisionError:/i,
+    title: "División entre cero",
+    whatHappened: "Tu código intentó dividir o calcular módulo `%` usando un divisor igual a `0`.",
+    analogy: "Intentar repartir 10 manzanas en 0 platos: matemáticamente no está definido.",
+    whatToCheck: [
+      "Comprueba `if divisor == 0:` antes de dividir (por ejemplo cuando una lista está vacía y `len(notas) == 0`).",
+    ],
+    glossarySlug: "cortocircuito",
+  },
+  {
+    id: "py-index-error",
+    language: "python",
+    pattern: /IndexError:/i,
+    title: "Índice fuera del rango de la lista",
+    whatHappened: "Intentaste acceder a una posición que no existe; recuerda que las listas empiezan en `0` y terminan en `len(lista) - 1`.",
+    analogy: "Buscar el vagón número 5 en un tren que solo tiene 4 vagones (numerados 0, 1, 2, 3).",
+    whatToCheck: [
+      "Verifica la longitud con `len(lista)` antes de indexar.",
+      "Prefiere `for elemento in lista:` para evitar errores de índice.",
+    ],
+    glossarySlug: "lista-coleccion",
+  },
+  {
+    id: "py-key-error",
+    language: "python",
+    pattern: /KeyError:/i,
+    title: "Clave no encontrada en el diccionario",
+    whatHappened: "Consultaste `diccionario[clave]` con una clave que todavía no existe.",
+    analogy: "Pedir el abrigo de la ficha #99 en un guardarropa donde esa ficha nunca se entregó.",
+    whatToCheck: [
+      "Usa `diccionario.get(clave, valor_por_defecto)` para leer de forma segura.",
+      "Verifica mayúsculas, minúsculas y espacios en la clave.",
+    ],
+    glossarySlug: "diccionario-mapa",
+  },
+  {
+    id: "py-attribute-error",
+    language: "python",
+    pattern: /AttributeError:/i,
+    title: "Método o atributo inexistente en este tipo",
+    whatHappened: "Intentaste llamar un método que no pertenece a ese objeto (o el objeto vale `None`).",
+    analogy: "Buscar un volante en una bicicleta o pedirle `.append()` a un entero.",
+    whatToCheck: [
+      "Comprueba si la variable vale `None` (por ejemplo por olvidar `return`).",
+      "Revisa el nombre exacto del método (`append` en listas, `add` en sets, `lower` en `str`).",
+    ],
+    glossarySlug: "return-vs-print",
+  },
+  {
+    id: "py-assertion-error",
+    language: "python",
+    pattern: /AssertionError/i,
+    title: "Falló una aserción de prueba",
+    whatHappened: "El resultado devuelto por tu función no coincidió con el valor esperado por `assert`.",
+    analogy: "El calibrador de calidad detectó una diferencia entre la medida real y la especificación.",
+    whatToCheck: [
+      "Imprime el resultado real de tu función con esa misma entrada y compáralo con lo esperado.",
+      "Verifica casos límite (0, listas vacías, redondeos o `>=` vs `>`).",
+    ],
+    glossarySlug: "asercion",
+  },
+  {
+    id: "py-recursion-error",
+    language: "python",
+    pattern: /RecursionError:/i,
+    title: "Recursión infinita (desbordamiento de pila)",
+    whatHappened: "Una función se llamó a sí misma sin alcanzar un caso base que detenga la cadena.",
+    analogy: "Dos espejos enfrentados reflejándose sin fin hasta agotar la memoria de la pila.",
+    whatToCheck: ["Define un caso base claro al inicio de la función y asegura que cada llamada reduzca el problema."],
+    glossarySlug: "pila-y-monton",
+  },
+  {
+    id: "py-module-not-found",
+    language: "python",
+    pattern: /ModuleNotFoundError:|ImportError:/i,
+    title: "Módulo no encontrado",
+    whatHappened: "Intentaste importar una biblioteca que no existe o no está instalada en el sandbox.",
+    analogy: "Pedir una herramienta especializada que no viene en la caja estándar.",
+    whatToCheck: [
+      "Verifica que escribiste bien el nombre del módulo estándar (`math`, `dataclasses`, `collections`).",
+    ],
+    glossarySlug: "algoritmo",
+  },
+  {
+    id: "py-timeout",
+    language: "any",
+    pattern: /TimeoutError:|excedió el límite|timed out/i,
+    title: "Tiempo límite excedido (posible bucle infinito)",
+    whatHappened: "El programa superó el tiempo máximo permitido sin finalizar.",
+    analogy: "Un bucle `while` esperando una condición que nunca cambia dentro del ciclo.",
+    whatToCheck: [
+      "Revisa que todo `while` actualice su variable de progreso en cada iteración.",
+      "Comprueba condiciones con `aporte <= 0` o incrementos faltantes.",
+    ],
+    glossarySlug: "bucle-while",
+  },
+
+  // ================= JAVA 25 LTS (15 reglas) =================
+  {
+    id: "java-semicolon",
+    language: "java",
+    pattern: /';' expected/i,
+    title: "Falta punto y coma (;) en Java",
+    whatHappened: "En Java cada sentencia debe cerrarse explícitamente con `;` al final.",
+    analogy: "Como omitir el punto final entre oraciones: el compilador no sabe dónde acaba la orden.",
+    whatToCheck: ["Revisa el final de la línea indicada (y la línea inmediatamente anterior) para añadir `;`."],
+    glossarySlug: "jep-512-java-25",
+  },
+  {
+    id: "java-cannot-find-symbol",
+    language: "java",
+    pattern: /cannot find symbol/i,
+    title: "Símbolo no encontrado (variable, método o clase)",
+    whatHappened: "Java no reconoce el nombre usado porque no se declaró, está fuera del bloque `{ }` o falta un `import`.",
+    analogy: "Mencionar una herramienta que nunca sacaste de la caja o que dejaste en otra habitación.",
+    whatToCheck: [
+      "Comprueba mayúsculas/minúsculas (`IO.println`, `String`, `ArrayList`).",
+      "Verifica si declaraste la variable dentro de un `if { }` e intentas leerla fuera.",
+    ],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "java-incompatible-types",
+    language: "java",
+    pattern: /incompatible types:/i,
+    title: "Tipos incompatibles en Java",
+    whatHappened: "Intentaste asignar o retornar un valor de un tipo distinto al declarado estáticamente (por ejemplo `double` en `int` o `String` en `int`).",
+    analogy: "Intentar guardar un número decimal en un casillero diseñado solo para enteros.",
+    whatToCheck: [
+      "Comprueba el tipo de retorno del método y el tipo de cada variable.",
+      "Usa conversión explícita o cambia la declaración a `double`/`String` según corresponda.",
+    ],
+    glossarySlug: "tipado-estatico-vs-dinamico",
+  },
+  {
+    id: "java-missing-return",
+    language: "java",
+    pattern: /missing return statement/i,
+    title: "Falta sentencia return en alguna ruta del método",
+    whatHappened: "El método declara devolver un tipo (ej. `String` o `int`), pero existe al menos un camino que termina sin `return`.",
+    analogy: "Prometer un recibo a cada cliente pero olvidar entregarlo cuando el `if` es falso.",
+    whatToCheck: ["Asegura un `return` final por defecto fuera de los `if`."],
+    glossarySlug: "return-vs-print",
+  },
+  {
+    id: "java-npe",
+    language: "java",
+    pattern: /NullPointerException/i,
+    title: "Referencia nula (NullPointerException)",
+    whatHappened: "Intentaste invocar un método o leer un campo sobre una referencia cuyo valor es `null`.",
+    analogy: "Intentar abrir una puerta usando una tarjeta de acceso que no tiene habitación asignada.",
+    whatToCheck: [
+      "Comprueba `if (x != null && ...)` aprovechando el cortocircuito.",
+      "Para strings usa `Objects.equals(a, b)` o `\"literal\".equals(variable)`.",
+    ],
+    glossarySlug: "cortocircuito",
+  },
+  {
+    id: "java-array-oob",
+    language: "java",
+    pattern: /(ArrayIndexOutOfBoundsException|IndexOutOfBoundsException)/i,
+    title: "Índice fuera de límites en Java",
+    whatHappened: "Accediste a una posición negativa o `>= tamaño` en un arreglo o `List`.",
+    analogy: "Pedir el elemento #4 de una lista de 3 elementos (índices válidos: 0, 1, 2).",
+    whatToCheck: ["Usa `i < lista.size()` (estrictamente menor) o un bucle `for (var elem : lista)`."],
+    glossarySlug: "lista-coleccion",
+  },
+  {
+    id: "java-arithmetic-zero",
+    language: "java",
+    pattern: /ArithmeticException:.*\/ by zero/i,
+    title: "División entera entre cero en Java",
+    whatHappened: "Dividiste un entero `int` entre `0`, lo cual lanza `ArithmeticException`.",
+    analogy: "Repartir un monto entre cero personas.",
+    whatToCheck: ["Valida `if (total == 0) return 0.0;` antes de dividir."],
+    glossarySlug: "division-entera",
+  },
+  {
+    id: "java-number-format",
+    language: "java",
+    pattern: /NumberFormatException/i,
+    title: "Texto no convertible a número en Java",
+    whatHappened: "`Integer.parseInt` o `Double.parseDouble` recibió texto con letras o espacios.",
+    analogy: "Intentar leer una palabra como si fuera una cifra monetaria.",
+    whatToCheck: ["Aplica `.trim()` y envuelve la conversión en `try / catch (NumberFormatException e)`."],
+    glossarySlug: "excepcion",
+  },
+  {
+    id: "java-illegal-start",
+    language: "java",
+    pattern: /illegal start of (expression|type)/i,
+    title: "Llave o bloque mal estructurado en Java",
+    whatHappened: "Sobra o falta una llave `{` / `}` o escribiste una sentencia fuera de un método.",
+    analogy: "Dejar un párrafo suelto fuera de cualquier capítulo del libro.",
+    whatToCheck: [
+      "Cuenta las llaves de apertura `{` y cierre `}`.",
+      "En Java 25 JEP 512, coloca sentencias ejecutables dentro de `void main() { ... }`.",
+    ],
+    glossarySlug: "jep-512-java-25",
+  },
+  {
+    id: "java-reached-eof",
+    language: "java",
+    pattern: /reached end of file while parsing/i,
+    title: "Falta cerrar una llave `}` al final del archivo",
+    whatHappened: "El compilador llegó al final del código esperando cerrar uno o más bloques `{`.",
+    analogy: "Abrir un paréntesis en una carta y nunca cerrarlo.",
+    whatToCheck: ["Añade la llave `}` faltante al final de tu método o `void main()`."],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "java-not-initialized",
+    language: "java",
+    pattern: /variable .* might not have been initialized/i,
+    title: "Variable local usada antes de inicializarla",
+    whatHappened: "Java exige asignar un valor inicial a toda variable local antes de leerla en cualquier ruta.",
+    analogy: "Leer una celda de hoja de cálculo que todavía está vacía.",
+    whatToCheck: ["Asigna un valor inicial al declarar la variable (ej. `int total = 0;`)."],
+    glossarySlug: "variable",
+  },
+  {
+    id: "java-already-defined",
+    language: "java",
+    pattern: /variable .* is already defined/i,
+    title: "Variable declarada dos veces en el mismo alcance",
+    whatHappened: "Volviste a poner el tipo (`int x = ...` o `var x = ...`) para una variable que ya existía en ese bloque.",
+    analogy: "Registrar dos veces el mismo nombre en la misma mesa.",
+    whatToCheck: ["Para cambiar su valor solo escribe `x = nuevoValor;` sin repetir el tipo."],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "java-bad-operand",
+    language: "java",
+    pattern: /bad operand types for binary operator/i,
+    title: "Operador aplicado a tipos no compatibles",
+    whatHappened: "Usaste un operador como `<`, `>`, `-` o `&&` con tipos que no lo soportan (por ejemplo `&&` con números o `<` con `String`).",
+    analogy: "Intentar restar dos apellidos.",
+    whatToCheck: ["Comprueba que las condiciones con `&&`/`||` evalúen expresiones `boolean`."],
+    glossarySlug: "logica-booleana",
+  },
+  {
+    id: "java-unclosed-string",
+    language: "java",
+    pattern: /unclosed string literal/i,
+    title: "Cadena de texto sin comilla de cierre",
+    whatHappened: "Abriste un texto con `\"` y olvidaste cerrarlo en la misma línea.",
+    analogy: "Abrir una cita textual sin cerrarla.",
+    whatToCheck: ["Java usa comillas dobles `\"...\"` para `String` y comillas simples `'a'` solo para un carácter `char`."],
+    glossarySlug: "tipo-de-dato",
+  },
+  {
+    id: "java-illegal-arg",
+    language: "java",
+    pattern: /IllegalArgumentException/i,
+    title: "Argumento inválido detectado",
+    whatHappened: "Un método rechazó el valor recibido porque viola sus reglas de entrada.",
+    analogy: "Enviar una nota de 150 cuando el rango permitido es de 0 a 100.",
+    whatToCheck: ["Revisa los límites válidos antes de invocar el método."],
+    glossarySlug: "excepcion",
+  },
+
+  // ================= C# 14 / .NET 10 (15 reglas) =================
+  {
+    id: "cs-semicolon",
+    language: "csharp",
+    pattern: /CS1002:\s*; expected/i,
+    title: "Falta punto y coma (;) en C#",
+    whatHappened: "El compilador Roslyn esperaba `;` al final de la sentencia.",
+    analogy: "Terminar una instrucción sin marcar el punto final.",
+    whatToCheck: ["Agrega `;` al final de la línea señalada."],
+    glossarySlug: "tipado-estatico-vs-dinamico",
+  },
+  {
+    id: "cs-name-not-exist",
+    language: "csharp",
+    pattern: /CS0103:.*does not exist in the current context/i,
+    title: "Identificador inexistente en el contexto actual (C#)",
+    whatHappened: "Usaste una variable o método no declarado, mal escrito o fuera de su bloque `{ }`.",
+    analogy: "Pedir un archivo por un nombre distinto al que tiene en la carpeta.",
+    whatToCheck: [
+      "Recuerda que C# distingue mayúsculas (`Console.WriteLine`, métodos en `PascalCase`).",
+      "Verifica que la variable no haya quedado encerrada en un bloque `if { }` anterior.",
+    ],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "cs-cannot-convert",
+    language: "csharp",
+    pattern: /CS0029:.*Cannot implicitly convert type/i,
+    title: "Conversión implícita de tipo no permitida en C#",
+    whatHappened: "El tipo de la expresión no coincide con el tipo esperado por la variable o el retorno.",
+    analogy: "Intentar meter un texto en una variable tipada como `int` sin convertirlo.",
+    whatToCheck: [
+      "Usa `int.Parse(...)`, `double` explícito o corrige el tipo de retorno.",
+      "Recuerda que `var` fija un tipo estático en compilación.",
+    ],
+    glossarySlug: "tipado-estatico-vs-dinamico",
+  },
+  {
+    id: "cs-not-all-paths-return",
+    language: "csharp",
+    pattern: /CS0161:.*not all code paths return a value/i,
+    title: "No todas las rutas del método devuelven un valor",
+    whatHappened: "El método promete devolver un valor, pero hay al menos un caso donde no llega a ningún `return`.",
+    analogy: "Un flujo de caja que olvida qué entregar cuando ningún `if` se cumple.",
+    whatToCheck: ["Agrega un `return` de respaldo al final del método o usa una expresión `switch` con `_ => ...`."],
+    glossarySlug: "return-vs-print",
+  },
+  {
+    id: "cs-unassigned-local",
+    language: "csharp",
+    pattern: /CS0165:.*Use of unassigned local variable/i,
+    title: "Variable local sin inicializar en C#",
+    whatHappened: "Intentaste leer una variable local antes de asignarle valor en todas las rutas.",
+    analogy: "Consultar un contador antes de ponerlo en cero.",
+    whatToCheck: ["Inicializa la variable al declararla (`int total = 0;`)."],
+    glossarySlug: "variable",
+  },
+  {
+    id: "cs-already-defined",
+    language: "csharp",
+    pattern: /CS0128:.*already defined in this scope/i,
+    title: "Variable duplicada en el mismo alcance (C#)",
+    whatHappened: "Declaraste dos variables con el mismo nombre dentro del mismo bloque `{ }`.",
+    analogy: "Etiquetar dos carpetas con el mismo código exacto.",
+    whatToCheck: ["Para reasignar omite el tipo/palabra `var`."],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "cs-missing-member",
+    language: "csharp",
+    pattern: /CS1061:.*does not contain a definition for/i,
+    title: "Propiedad o método inexistente en el tipo (C#)",
+    whatHappened: "El tipo no tiene ese miembro (muy común confundir `.length`/`.size()` con `.Length`/`.Count` en C#).",
+    analogy: "Usar la palabra en inglés de Python o Java en el ecosistema .NET.",
+    whatToCheck: [
+      "En C# los arreglos y strings usan `.Length`; `List<T>` y `Dictionary<K,V>` usan `.Count`.",
+      "Los métodos siguen `PascalCase` (`.Add()`, `.ToLower()`, `.Trim()`).",
+    ],
+    glossarySlug: "falso-amigo",
+  },
+  {
+    id: "cs-null-reference",
+    language: "csharp",
+    pattern: /NullReferenceException/i,
+    title: "Referencia nula en C# (NullReferenceException)",
+    whatHappened: "Intentaste acceder a una propiedad o método de un objeto que vale `null`.",
+    analogy: "Intentar leer una página de un libro que no existe.",
+    whatToCheck: ["Comprueba `if (x is not null)` o usa el operador seguro `x?.Propiedad`."],
+    glossarySlug: "cortocircuito",
+  },
+  {
+    id: "cs-index-oob",
+    language: "csharp",
+    pattern: /(IndexOutOfRangeException|ArgumentOutOfRangeException)/i,
+    title: "Índice fuera de rango en C#",
+    whatHappened: "El índice consultado es menor que `0` o mayor o igual que `.Length` / `.Count`.",
+    analogy: "Pedir el asiento 10 en una fila de 8 asientos.",
+    whatToCheck: ["Usa `foreach` o comprueba `i < lista.Count`."],
+    glossarySlug: "lista-coleccion",
+  },
+  {
+    id: "cs-key-not-found",
+    language: "csharp",
+    pattern: /KeyNotFoundException/i,
+    title: "Clave ausente en Dictionary<K,V>",
+    whatHappened: "Accediste a `dict[clave]` sin que esa clave exista todavía.",
+    analogy: "Buscar una etiqueta que nunca fue registrada en el catálogo.",
+    whatToCheck: ["Usa `dict.GetValueOrDefault(clave, 0)` o `dict.TryGetValue(clave, out var valor)`."],
+    glossarySlug: "diccionario-mapa",
+  },
+  {
+    id: "cs-divide-by-zero",
+    language: "csharp",
+    pattern: /DivideByZeroException/i,
+    title: "División por cero en C#",
+    whatHappened: "Intentaste dividir un número entero o `decimal` por `0`.",
+    analogy: "Dividir un total en cero partes iguales.",
+    whatToCheck: ["Comprueba `if (total == 0) return 0.0;` antes de realizar la división."],
+    glossarySlug: "division-entera",
+  },
+  {
+    id: "cs-format-exception",
+    language: "csharp",
+    pattern: /FormatException/i,
+    title: "Error de formato al convertir texto (C#)",
+    whatHappened: "`int.Parse` o `double.Parse` recibió una cadena que no representa un número válido.",
+    analogy: "Intentar leer una fecha donde venía texto libre.",
+    whatToCheck: ["Usa `int.TryParse(texto, out int numero)` para validar sin lanzar excepciones."],
+    glossarySlug: "excepcion",
+  },
+  {
+    id: "cs-missing-brace",
+    language: "csharp",
+    pattern: /CS1513:\s*} expected/i,
+    title: "Falta llave de cierre `}` en C#",
+    whatHappened: "Se abrió un bloque `{` sin su correspondiente cierre `}`.",
+    analogy: "Abrir una caja dentro de otra y olvidar la tapa.",
+    whatToCheck: ["Revisa el emparejamiento de llaves `{ }` de tu método o `struct`."],
+    glossarySlug: "alcance-scope",
+  },
+  {
+    id: "cs-top-level-order",
+    language: "csharp",
+    pattern: /CS8803:.*Top-level statements must precede/i,
+    title: "Orden de top-level statements en C# 14",
+    whatHappened: "En archivos con top-level statements, las declaraciones de `struct`, `class` o `record` deben ir DESPUÉS del código ejecutable principal.",
+    analogy: "Poner los anexos del documento antes de la portada.",
+    whatToCheck: ["Mueve tus definiciones de `struct`/`record`/`class` al final del archivo."],
+    glossarySlug: "tipo-valor-vs-referencia",
+  },
+  {
+    id: "cs-wrong-arg-count",
+    language: "csharp",
+    pattern: /CS7036:|CS1501:.*No overload for method/i,
+    title: "Cantidad o tipo de argumentos incorrectos en C#",
+    whatHappened: "Llamaste a un método con argumentos que no coinciden con ninguna de sus firmas.",
+    analogy: "Entregar llaves de otro tamaño a una cerradura.",
+    whatToCheck: ["Revisa cuántos parámetros espera el método y en qué orden."],
+    glossarySlug: "funcion",
+  },
+];
+
+export function extractErrorLine(rawError: string, language: Language): number | null {
+  if (language === "python") {
+    const matches = [...rawError.matchAll(/line (\d+)/gi)];
+    const last = matches[matches.length - 1];
+    return last ? Number(last[1]) : null;
+  }
+  if (language === "java") {
+    const m = rawError.match(/\.java:(\d+):/i) ?? rawError.match(/line (\d+)/i);
+    return m ? Number(m[1]) : null;
+  }
+  const csMatch = rawError.match(/\((\d+),\d+\):/) ?? rawError.match(/line (\d+)/i);
+  return csMatch ? Number(csMatch[1]) : null;
+}
+
+export function translateError(rawError: string, language: Language): PedagogicalErrorCard | null {
+  const cleaned = rawError.trim();
+  if (!cleaned) return null;
+
+  const line = extractErrorLine(cleaned, language);
+  const firstLine = cleaned.split(/\r?\n/).filter(Boolean).slice(-1)[0] ?? cleaned.slice(0, 180);
+
+  for (const rule of ERROR_RULES) {
+    if (rule.language !== "any" && rule.language !== language) continue;
+    if (rule.pattern.test(cleaned)) {
+      return {
+        ruleId: rule.id,
+        language,
+        title: rule.title,
+        line,
+        whatHappened: rule.whatHappened,
+        analogy: rule.analogy,
+        whatToCheck: rule.whatToCheck,
+        glossarySlug: rule.glossarySlug,
+        rawSummary: firstLine.slice(0, 220),
+      };
+    }
   }
 
   return {
-    quePaso: rule.quePaso,
-    linea: extractLine(raw),
-    analogiaRapida: rule.analogiaRapida,
-    queRevisar: rule.queRevisar,
-    glossarySlug: rule.glossarySlug,
-    raw,
+    ruleId: "generic-fallback",
+    language,
+    title: "Error durante la compilación o ejecución",
+    line,
+    whatHappened:
+      "El compilador o intérprete detectó un problema que impidió completar tu programa.",
+    analogy:
+      "El mensaje técnico indica exactamente dónde se detuvo la máquina nocional para que puedas inspeccionar esa línea.",
+    whatToCheck: [
+      "Lee la última línea del error técnico para identificar el tipo exacto.",
+      "Revisa la línea señalada y la línea inmediatamente anterior.",
+    ],
+    glossarySlug: "excepcion",
+    rawSummary: firstLine.slice(0, 220),
   };
-}
-
-export function translateMany(raw: string): PedagogicalDiagnostic[] {
-  if (!raw.trim()) return [];
-  return [translateError(raw)];
 }

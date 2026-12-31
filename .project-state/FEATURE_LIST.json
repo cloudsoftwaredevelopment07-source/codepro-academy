@@ -1,138 +1,83 @@
 {
   "project": "CodePro Academy",
-  "updatedAt": "2026-12-31T18:31:00.000Z",
-  "currentMilestone": "E9",
+  "version": "2.0.0",
+  "updatedAt": "2026-12-31T20:18:00.000Z",
+  "currentMilestone": "COMPLETED",
   "milestones": [
     {
-      "id": "E1",
-      "title": "Esqueleto Next.js 16, Auth Google/Email, src/proxy.ts y Layout Mobile-First",
+      "id": "H1",
+      "title": "Arquitectura Base Next.js 16, Landing Page Comercial 10/10, Auth Fluido y Shell Laptop-First",
       "status": "verified",
       "dependsOn": [],
-      "consecutiveFailures": 0,
       "dod": [
-        "pnpm verify:checkpoint pasa (typecheck, lint, tests Vitest de getURL()/auth helpers, pnpm build)",
-        "cero scroll horizontal a 320px",
-        "src/proxy.ts presente y middleware.ts inexistente",
-        "vercel.json framework nextjs y puente VITE_SUPABASE_*",
-        "migración profiles + user_progress RLS y tests pgTAP"
+        "src/proxy.ts sin middleware.ts y puente de env vars NEXT_PUBLIC/VITE",
+        "Landing comercial dark con visor interactivo Python 3.14 / Java 25 JEP 512 / C# 14, mapa M0-M7, glosario y certificación",
+        "Auth fluido: /registro auto-ingreso a /dashboard, /login, /recuperar-contrasena, /auth/callback en la misma respuesta",
+        "App Shell laptop-first con sidebar bidireccional (260px <-> 64px, Ctrl/Cmd+B, drawer móvil) y dashboard real",
+        "Migración idempotente 0001_core_profiles_progress.sql y GET /api/health"
       ]
     },
     {
-      "id": "E2",
-      "title": "Modelo Curricular Completo, Panel de Aprendizaje PRIMM y Glosario Vivo",
+      "id": "H2",
+      "title": "Currículo Profundo (M0–M7), Visor de Lecciones PRIMM + Onda Semántica y Glosario Vivo",
       "status": "verified",
-      "dependsOn": [
-        "E1"
-      ],
-      "consecutiveFailures": 0,
+      "dependsOn": ["H1"],
       "dod": [
-        "Búsqueda en español del glosario verificada por tests",
-        "GlossaryPopover sin overflow a 320px",
-        "persistencia de progreso y lectura/escritura en Supabase verificada",
-        "seed M0-M7, M0/M1/M3 reales y 20 términos de glosario"
+        "Migración 0002_curriculum_glossary.sql con GIN español y RLS (select auth.uid())",
+        "M0 (3), M1 (4), M2 (2), M3 (3) + mapa M0-M7 completo y 30 términos reales validados con Zod",
+        "Catálogo /aprender con filtros y acordeones de Secciones -> Lecciones",
+        "Visor de lección dividido con breadcrumbs, Onda Semántica, PRIMM, Tarjetas de Falso Amigo, GlossaryPopover y navegación secuencial",
+        "Glosario /glosario con buscador en español y filtros"
       ]
     },
     {
-      "id": "E3",
-      "title": "Editor CodeMirror 6 Mobile-First, Barra de Símbolos iOS/Android y Problemas de Parsons",
+      "id": "H3",
+      "title": "Laboratorio IDE Real (CodeMirror 6 Multi-Lenguaje) + Problemas de Parsons + Auto-Sync Silencioso",
       "status": "verified",
-      "dependsOn": [
-        "E2"
-      ],
-      "consecutiveFailures": 0,
+      "dependsOn": ["H2"],
       "dod": [
-        "Tests unitarios de useVisualViewportInset, drafts-db y ParsonsExercise",
-        "Playwright 375x667: CodeMirror en 3 lenguajes, teclas >=44px, cero scroll horizontal"
+        "CodeWorkspace dividido con divisores arrastrables en laptop y pestañas en móvil",
+        "CodeLabEditor con CodeMirror 6 + Compartment (Python/Java/C#), ligaduras off por defecto, lint, tamaño de fuente, restablecer y copiar",
+        "Auto-guardado silencioso 800ms en IndexedDB + Supabase con indicador pasivo sin botón de guardado local",
+        "MobileSymbolBar >= 44x44px con useVisualViewportInset",
+        "ParsonsExercise operable por drag-and-drop, botones táctiles y teclado"
       ]
     },
     {
-      "id": "E4",
-      "title": "Motor de Ejecución Híbrido y Traductor Pedagógico de Errores",
+      "id": "H4",
+      "title": "Motor de Ejecución Híbrido (Python en Navegador + Java/C# Remoto), Traductor de Errores y Calificador Seguro",
       "status": "verified",
-      "dependsOn": [
-        "E3"
-      ],
-      "consecutiveFailures": 0,
+      "dependsOn": ["H3"],
       "dod": [
-        "45+ reglas del traductor de errores",
-        "/api/execute: 401, 400, 429",
-        "corte por timeout del runner",
-        "laboratorio Python Pyodide y Java/C# vía /api/execute"
+        "PyodideWorkerRunner en Web Worker con stdin precargable y timeout duro 10s sin COOP/COEP",
+        "OnlineCompilerProvider en POST /api/execute con auth, Zod, rate limit y degradación 503 amigable",
+        "Traductor determinista con >= 45 reglas Python/Java/C# conectado a @codemirror/lint y glosario",
+        "Migración 0003_exercises_submissions.sql con RLS ocultando is_hidden = true",
+        "POST /api/submit con motor antitrampas (no_report, sys.exit/System.exit/Environment.Exit) y bloqueo PRIMM Predict -> Run"
       ]
     },
     {
-      "id": "E5",
-      "title": "Calificador Automático Seguro con Pruebas Ocultas y Flujo PRIMM Completo",
+      "id": "H5",
+      "title": "Certificaciones Open Badges 3.0, PNG Horneado, PDF con QR, LinkedIn y Privacidad",
       "status": "verified",
-      "dependsOn": [
-        "E4"
-      ],
-      "consecutiveFailures": 0,
+      "dependsOn": ["H4"],
       "dod": [
-        "filtrado estricto de pruebas ocultas en respuestas API",
-        "cheat_detected ante sys.exit(0) / System.exit(0) / Environment.Exit(0) o no_report",
-        "bloqueo PRIMM Predict→Run",
-        "semilla real de ejercicios pytest, JUnit 5 y xUnit"
+        "Migración 0004_credentials_privacy.sql y consolidación total en supabase/APPLY_ALL_IDEMPOTENT.sql",
+        "/.well-known/did.json, emisor OB 3.0 / W3C VC 2.0 con firma eddsa-rdfc-2022 y BitstringStatusListEntry",
+        "PNG iTXt horneado (openbadgecredential), PDF con QR vía @react-pdf/renderer y enlace LinkedIn",
+        "/certificados, /verify/[code], /perfil y /perfil/privacidad (exportación JSON y eliminación/anonimización)",
+        "PWA segura (manifest.ts + iconos PNG 192/512 + service worker sin cachear respuestas privadas)"
       ]
     },
     {
-      "id": "E6",
-      "title": "Motor de Certificaciones Open Badges 3.0, PNG Horneado, PDF con QR y LinkedIn",
+      "id": "H6",
+      "title": "Auditoría Automatizada Integral (Laptop + Móvil), CI/CD y Despliegue a Vercel",
       "status": "verified",
-      "dependsOn": [
-        "E5"
-      ],
-      "consecutiveFailures": 0,
+      "dependsOn": ["H5"],
       "dod": [
-        "esquema OB 3.0 con @context en orden exacto, validFrom y OpenBadgeCredential",
-        "verificación Ed25519 detecta alteración de un carácter",
-        "round-trip PNG iTXt openbadgecredential",
-        "revocación Bitstring Status List",
-        "PDF válido %PDF- y URL LinkedIn codificada"
-      ]
-    },
-    {
-      "id": "E7",
-      "title": "Resiliencia PWA, Contenido Piloto Completo y Flujo de Autoría",
-      "status": "verified",
-      "dependsOn": [
-        "E6"
-      ],
-      "consecutiveFailures": 0,
-      "dod": [
-        "validate-content.mjs valida lecciones, glosario y ejercicios",
-        "cola offline con idempotencia",
-        "manifest e iconos servidos en build",
-        "M0 3 lecciones, M1 4 lecciones, M3 3 lecciones, 30 términos"
-      ]
-    },
-    {
-      "id": "E8",
-      "title": "Endurecimiento de Producción, Privacidad y CI/CD + Respaldos Cifrados",
-      "status": "verified",
-      "dependsOn": [
-        "E7"
-      ],
-      "consecutiveFailures": 0,
-      "dod": [
-        "tests de exportación y eliminación/anonimización",
-        "YAML válido de workflows",
-        "headers de seguridad sin COOP/COEP"
-      ]
-    },
-    {
-      "id": "E9",
-      "title": "Auditoría Final E2E, Responsive, Accesibilidad y Cierre de Despliegue",
-      "status": "verified",
-      "dependsOn": [
-        "E8"
-      ],
-      "consecutiveFailures": 0,
-      "dod": [
-        "Playwright en 320, 375, 768 y 1280",
-        "cero monaco y puppeteer en package.json y .next/",
-        "README y DEPLOYMENT_CHECKLIST actualizados",
-        "pnpm verify:checkpoint final en verde"
+        ".github/workflows/ci.yml con typecheck, lint, validate:content, test, build y Playwright",
+        "Playwright E2E real en 1280x800, 768x1024, 375x812 y 320x568 cubriendo los 7 escenarios obligatorios",
+        "PR limpio hacia main con todos los checks de CI y Vercel Preview en verde"
       ]
     }
   ]

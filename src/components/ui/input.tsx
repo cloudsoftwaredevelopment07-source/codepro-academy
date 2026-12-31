@@ -1,11 +1,14 @@
-import type { InputHTMLAttributes } from "react";
-import { cn } from "@/lib/utils";
+import * as React from "react";
+import { cn } from "@/lib/cn";
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({
+  className,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       className={cn(
-        "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 shadow-sm outline-none ring-teal-600 placeholder:text-slate-400 focus:ring-2",
+        "flex h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-base)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus-visible:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:opacity-50",
         className,
       )}
       {...props}

@@ -4,7 +4,7 @@ import {
   getPublicSupabasePublishableKey,
   getPublicSupabaseUrl,
   isSupabaseConfigured,
-} from "@/lib/env";
+} from "@/lib/supabase/env";
 
 export async function createClient() {
   if (!isSupabaseConfigured()) {
@@ -27,7 +27,7 @@ export async function createClient() {
               cookieStore.set(name, value, options);
             });
           } catch {
-            // Server Components cannot always write cookies; proxy refreshes the session.
+            // En Server Components las cookies se refrescan en src/proxy.ts.
           }
         },
       },
