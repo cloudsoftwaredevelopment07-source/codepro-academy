@@ -31,5 +31,14 @@
 - Implementados `<MobileSymbolBar>` (`>= 44×44 px`) con `useVisualViewportInset` y `<ParsonsExercise>` operable por drag-and-drop, botones táctiles y teclado.
 - `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 11/11 tests, build Next.js 16).
 
+## 2026-12-31 — H4 verificado
+
+- Implementada interfaz `CodeExecutionProvider` con `PyodideWorkerRunner` (`public/pyodide-worker.js`, `stdin` precargable para `input()` sin COOP/COEP y timeout duro 10 s) y `OnlineCompilerProvider` en `POST /api/execute` (auth + Zod + rate limit Upstash/memoria + degradación HTTP 503 amigable).
+- Implementado traductor determinista `src/lib/errors/translator.ts` con 48 reglas verificadas para Python 3.14, Java 25 y C# 14 inyectadas en `@codemirror/lint` y tarjetas pedagógicas con enlace directo al glosario.
+- Migración idempotente `supabase/migrations/0003_exercises_submissions.sql` con RLS bloqueando `is_hidden = true` para `anon`/`authenticated`.
+- Implementado calificador seguro `POST /api/submit` con lectura de pruebas ocultas solo en servidor (`SUPABASE_SECRET_KEY`), motor antitrampas (`cheat_detected` para `no_report` y `sys.exit`/`System.exit`/`Environment.Exit`), compuerta PRIMM Predict → Run y actualización automática de progreso.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 15/15 tests, build Next.js 16).
+
+
 
 

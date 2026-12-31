@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
-import { LessonViewer } from "@/components/learn/lesson-viewer";
+import { LessonInteractiveLab } from "@/components/learn/lesson-interactive-lab";
 import { getGlossaryTermsForLesson, getLessonByRoute } from "@/content";
 import { loadProfile } from "@/lib/auth/profile";
 import { getAuthenticatedUser } from "@/lib/auth/require-user";
@@ -50,7 +50,7 @@ export default async function LessonPage({ params }: { params: Params }) {
       completedLessonSlugs={summary.completedSlugs}
       fullBleed
     >
-      <LessonViewer
+      <LessonInteractiveLab
         curriculumModule={resolved.module}
         sectionTitle={resolved.sectionTitle}
         lesson={resolved.lesson}

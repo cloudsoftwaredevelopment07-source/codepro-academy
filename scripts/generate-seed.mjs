@@ -85,6 +85,15 @@ try {
         `insert into public.lesson_glossary_links (lesson_id, glossary_term_id) values ((select id from public.lessons where slug = ${sqlString(l.slug)}), (select id from public.glossary_terms where slug = ${sqlString(gSlug)})) on conflict do nothing;`,
       );
     });
+    const ex = l.exercise;
+    lines.push(
+      `insert into public.exercises (lesson_slug, slug, title, language, instructions, starter_code) values (${sqlString(l.slug)}, ${sqlString(ex.slug)}, ${sqlString(ex.title)}, ${sqlString(ex.language)}, ${sqlString(ex.instructions)}, ${sqlJson(ex.starterCode)}) on conflict (slug) do update set title = excluded.title, language = excluded.language, instructions = excluded.instructions, starter_code = excluded.starter_code;`,
+    );
+    ex.testCases.forEach((tc, tcIdx) => {
+      lines.push(
+        `insert into public.exercise_test_cases (exercise_id, code_id, name, description, input_stdin, expected_stdout_contains, expected_stdout_exact, assertion_code, is_hidden, sort_order) values ((select id from public.exercises where slug = ${sqlString(ex.slug)}), ${sqlString(tc.id)}, ${sqlString(tc.name)}, ${sqlString(tc.description)}, ${sqlString(tc.inputStdin ?? "")}, ${tc.expectedStdoutContains ? sqlString(tc.expectedStdoutContains) : "null"}, ${tc.expectedStdoutExact ? sqlString(tc.expectedStdoutExact) : "null"}, ${tc.pythonAssertion ? sqlString(tc.pythonAssertion) : "null"}, ${tc.isHidden ? "true" : "false"}, ${tcIdx}) on conflict (code_id) do update set name = excluded.name, description = excluded.description, expected_stdout_contains = excluded.expected_stdout_contains, assertion_code = excluded.assertion_code, is_hidden = excluded.is_hidden, sort_order = excluded.sort_order;`,
+      );
+    });
   });
 
   writeFileSync(path.join(root, "supabase/seed.sql"), `${lines.join("\n")}\n`, "utf8");
