@@ -16,6 +16,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  TerminalSquare,
   UserCircle2,
   X,
 } from "lucide-react";
@@ -43,6 +44,7 @@ interface AppShellProps {
 const PRIMARY_NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/aprender", label: "Aprender", icon: BookOpen },
+  { href: "/studio", label: "Code Studio", icon: TerminalSquare },
   { href: "/glosario", label: "Glosario", icon: BookMarked },
   { href: "/certificados", label: "Certificados", icon: Award },
   { href: "/perfil", label: "Perfil", icon: UserCircle2 },
@@ -424,11 +426,12 @@ export function AppShell({
         {/* Barra inferior fija en móvil */}
         <nav
           aria-label="Navegación móvil"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md lg:hidden"
         >
           {[
             { href: "/dashboard", label: "Inicio", icon: LayoutDashboard },
             { href: "/aprender", label: "Aprender", icon: BookOpen },
+            { href: "/studio", label: "Studio", icon: TerminalSquare },
             { href: "/glosario", label: "Glosario", icon: BookMarked },
             { href: "/perfil", label: "Perfil", icon: UserCircle2 },
           ].map((item) => {
@@ -439,7 +442,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium",
+                  "flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium",
                   active ? "text-blue-400" : "text-[var(--text-muted)]",
                 )}
               >
