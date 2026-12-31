@@ -23,4 +23,13 @@
 - Implementados `/aprender`, `/aprender/[moduleSlug]/[lessonSlug]` (breadcrumbs, progreso visual, Onda Semántica, estaciones PRIMM, Tarjetas de Falso Amigo, `<GlossaryPopover>` desktop/móvil y footer persistente `← Lección anterior` / `Completar y avanzar →` / `Siguiente lección →`), `/glosario` y `GET/POST /api/progress`.
 - `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 8/8 tests, build Next.js 16).
 
+## 2026-12-31 — H3 verificado
+
+- Implementado `<CodeWorkspace>` con divisores arrastrables horizontal (Teoría | Editor+Consola) y vertical (Editor | Consola) en laptop, y pestañas limpias (*Teoría / Código / Consola*) en móvil.
+- Implementado `<CodeLabEditor>` sobre **CodeMirror 6** (sin Monaco) con `Compartment` para conmutación dinámica Python 3.14 / Java 25 / C# 14 (`@replit/codemirror-lang-csharp` + fallback `clike`), tema dark, `JetBrains Mono` con ligaduras desactivadas por defecto (conmutable), tamaño de fuente, Restablecer, Copiar y diagnósticos `@codemirror/lint`.
+- Auto-guardado silencioso (`debounce` 800 ms) hacia IndexedDB (`idb`) + `POST /api/progress` con badge pasivo `● Sincronizado` / `Guardando...` (cero botones de guardado en dispositivo).
+- Implementados `<MobileSymbolBar>` (`>= 44×44 px`) con `useVisualViewportInset` y `<ParsonsExercise>` operable por drag-and-drop, botones táctiles y teclado.
+- `pnpm verify:checkpoint` en verde (typecheck, lint, validate:content, 11/11 tests, build Next.js 16).
+
+
 

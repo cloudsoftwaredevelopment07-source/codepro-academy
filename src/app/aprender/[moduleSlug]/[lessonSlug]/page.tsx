@@ -60,6 +60,7 @@ export default async function LessonPage({ params }: { params: Params }) {
         previous={resolved.previous}
         next={resolved.next}
         initialCompleted={initialCompleted}
+        isAuthenticated={Boolean(user)}
       />
     </AppShell>
   );

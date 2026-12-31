@@ -1,8 +1,8 @@
 {
   "project": "CodePro Academy",
   "version": "2.0.0",
-  "updatedAt": "2026-12-31T19:54:00.000Z",
-  "currentMilestone": "H3",
+  "updatedAt": "2026-12-31T19:58:00.000Z",
+  "currentMilestone": "H4",
   "milestones": [
     {
       "id": "H1",
@@ -33,7 +33,7 @@
     {
       "id": "H3",
       "title": "Laboratorio IDE Real (CodeMirror 6 Multi-Lenguaje) + Problemas de Parsons + Auto-Sync Silencioso",
-      "status": "in_progress",
+      "status": "verified",
       "dependsOn": ["H2"],
       "dod": [
         "CodeWorkspace dividido con divisores arrastrables en laptop y pestañas en móvil",
@@ -46,7 +46,7 @@
     {
       "id": "H4",
       "title": "Motor de Ejecución Híbrido (Python en Navegador + Java/C# Remoto), Traductor de Errores y Calificador Seguro",
-      "status": "not_started",
+      "status": "in_progress",
       "dependsOn": ["H3"],
       "dod": [
         "PyodideWorkerRunner en Web Worker con stdin precargable y timeout duro 10s sin COOP/COEP",

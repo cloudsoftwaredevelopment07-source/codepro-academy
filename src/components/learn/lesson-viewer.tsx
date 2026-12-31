@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronRight,
-  Code2,
   HelpCircle,
   Layers,
   Sparkles,
   Waves,
 } from "lucide-react";
 import { GlossaryPopover } from "@/components/glossary/glossary-popover";
+import { type CodeDiagnosticItem } from "@/components/ide/code-lab-editor";
+import { CodeWorkspace, type ConsoleViewModel } from "@/components/ide/code-workspace";
+import { ParsonsExercise } from "@/components/ide/parsons-exercise";
 import { FalseFriendCards } from "@/components/learn/false-friend-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,12 +26,12 @@ import { cn } from "@/lib/cn";
 
 type PrimmStage = "predict" | "run" | "investigate" | "modify" | "make";
 
-const PRIMM_STEPS: { id: PrimmStage; label: string; short: string }[] = [
-  { id: "predict", label: "1. Predict", short: "Predecir" },
-  { id: "run", label: "2. Run", short: "Ejecutar" },
-  { id: "investigate", label: "3. Investigate", short: "Investigar" },
-  { id: "modify", label: "4. Modify", short: "Modificar" },
-  { id: "make", label: "5. Make", short: "Construir" },
+const PRIMM_STEPS: { id: PrimmStage; label: string }[] = [
+  { id: "predict", label: "1. Predict" },
+  { id: "run", label: "2. Run" },
+  { id: "investigate", label: "3. Investigate" },
+  { id: "modify", label: "4. Modify" },
+  { id: "make", label: "5. Make" },
 ];
 
 export interface LessonViewerProps {
@@ -42,8 +44,11 @@ export interface LessonViewerProps {
   previous: Lesson | null;
   next: Lesson | null;
   initialCompleted: boolean;
-  workspaceSlot?: ReactNode;
-  onPredictionConfirmed?: (selectedOption: string) => void;
+  isAuthenticated?: boolean;
+  diagnostics?: CodeDiagnosticItem[];
+  consoleModel?: ConsoleViewModel;
+  onRunCode?: (payload: { language: Language; code: string; stdin: string }) => void;
+  onSubmitCode?: (payload: { language: Language; code: string; stdin: string }) => void;
 }
 
 export function LessonViewer({
@@ -56,14 +61,17 @@ export function LessonViewer({
   previous,
   next,
   initialCompleted,
-  workspaceSlot,
-  onPredictionConfirmed,
+  isAuthenticated = false,
+  diagnostics = [],
+  consoleModel,
+  onRunCode,
+  onSubmitCode,
 }: LessonViewerProps) {
   const router = useRouter();
   const [primmStage, setPrimmStage] = useState<PrimmStage>("predict");
   const [selectedPrediction, setSelectedPrediction] = useState<number | null>(null);
   const [predictionSubmitted, setPredictionSubmitted] = useState(false);
-  const [previewLang, setPreviewLang] = useState<Language>(lesson.language);
+  const [predictionNotice, setPredictionNotice] = useState(false);
   const [completed, setCompleted] = useState(initialCompleted);
   const [completing, setCompleting] = useState(false);
 
@@ -74,8 +82,8 @@ export function LessonViewer({
   function confirmPrediction() {
     if (selectedPrediction === null) return;
     setPredictionSubmitted(true);
+    setPredictionNotice(false);
     const chosen = lesson.primm.predictOptions[selectedPrediction] ?? "";
-    onPredictionConfirmed?.(chosen);
     void fetch("/api/progress", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -102,7 +110,7 @@ export function LessonViewer({
         }),
       });
     } catch {
-      // Sincronización optimista no bloqueante.
+      // Sincronización optimista en segundo plano.
     } finally {
       setCompleting(false);
       if (nextHref) {
@@ -115,10 +123,17 @@ export function LessonViewer({
 
   const theoryContent = (
     <div className="space-y-6">
-      {/* Cabecera de lección + términos del glosario interactivos */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={lesson.language === "python" ? "python" : lesson.language === "java" ? "java" : "csharp"}>
+          <Badge
+            tone={
+              lesson.language === "python"
+                ? "python"
+                : lesson.language === "java"
+                  ? "java"
+                  : "csharp"
+            }
+          >
             {lesson.language === "python"
               ? "Python 3.14"
               : lesson.language === "java"
@@ -134,20 +149,21 @@ export function LessonViewer({
         </h1>
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{lesson.subtitle}</p>
 
-        {/* Objetivos */}
         <ul className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs text-[var(--text-secondary)]">
           <li className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-blue-400">
             Objetivos de esta lección
           </li>
           {lesson.objectives.map((obj) => (
             <li key={obj} className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+              <CheckCircle2
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400"
+                aria-hidden="true"
+              />
               <span>{obj}</span>
             </li>
           ))}
         </ul>
 
-        {/* Términos del Glosario Vivo clicables */}
         {glossaryTerms.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3.5 py-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -160,7 +176,7 @@ export function LessonViewer({
         ) : null}
       </div>
 
-      {/* Onda Semántica: 3 pasos visuales */}
+      {/* Onda Semántica */}
       <section className="space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-purple-400">
           <Waves className="h-4 w-4" aria-hidden="true" />
@@ -211,7 +227,6 @@ export function LessonViewer({
         </div>
       </section>
 
-      {/* Subgoal Labeling si la lección lo incluye */}
       {lesson.subgoals && lesson.subgoals.length > 0 ? (
         <section className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
@@ -234,17 +249,32 @@ export function LessonViewer({
         </section>
       ) : null}
 
-      {/* Estaciones PRIMM interactivas */}
-      <section className="space-y-3 rounded-2xl border border-blue-500/25 bg-[var(--bg-surface)] p-4">
+      {/* Problema de Parsons interactivo cuando la lección lo incluye */}
+      {lesson.parsons ? <ParsonsExercise problem={lesson.parsons} /> : null}
+
+      {/* Estaciones PRIMM */}
+      <section
+        data-testid="primm-panel"
+        className={cn(
+          "space-y-3 rounded-2xl border bg-[var(--bg-surface)] p-4 transition-colors",
+          predictionNotice ? "border-amber-400 ring-2 ring-amber-400/30" : "border-blue-500/25",
+        )}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
             <BookOpen className="h-4 w-4" aria-hidden="true" />
             Estaciones PRIMM
           </span>
           <span className="text-[11px] text-[var(--text-muted)]">
-            {predictionSubmitted ? "Predicción registrada ✓" : "Completa Predict antes de ejecutar"}
+            {predictionSubmitted ? "Predicción registrada ✓" : "Completa Predict antes del primer Run"}
           </span>
         </div>
+
+        {predictionNotice ? (
+          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+            Registra tu predicción aquí para desbloquear la ejecución guiada (PRIMM Predict → Run).
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Estaciones PRIMM">
           {PRIMM_STEPS.map((step) => (
@@ -304,6 +334,7 @@ export function LessonViewer({
               <Button
                 type="button"
                 size="sm"
+                data-testid="confirm-prediction-btn"
                 disabled={selectedPrediction === null}
                 onClick={confirmPrediction}
               >
@@ -346,7 +377,10 @@ export function LessonViewer({
                   key={q}
                   className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3"
                 >
-                  <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" aria-hidden="true" />
+                  <HelpCircle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400"
+                    aria-hidden="true"
+                  />
                   <span>{q}</span>
                 </li>
               ))}
@@ -369,7 +403,6 @@ export function LessonViewer({
         ) : null}
       </section>
 
-      {/* Tarjetas de Falso Amigo si existen */}
       {lesson.falseFriends && lesson.falseFriends.length > 0 ? (
         <FalseFriendCards cards={lesson.falseFriends} />
       ) : null}
@@ -378,7 +411,7 @@ export function LessonViewer({
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col lg:min-h-screen">
-      {/* Barra superior: migas de pan interactivas + progreso visual */}
+      {/* Cabecera fija con migas de pan interactivas y barra de progreso */}
       <header className="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 py-3 backdrop-blur-md lg:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav
@@ -400,72 +433,40 @@ export function LessonViewer({
             </span>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--bg-base)] sm:w-32">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-              <span
-                data-testid="lesson-progress-indicator"
-                className="font-mono text-[11px] text-[var(--text-secondary)]"
-              >
-                {index + 1}/{total} ({progressPct}%)
-              </span>
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--bg-base)] sm:w-32">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
+            <span
+              data-testid="lesson-progress-indicator"
+              className="font-mono text-[11px] text-[var(--text-secondary)]"
+            >
+              {index + 1}/{total} ({progressPct}%)
+            </span>
           </div>
         </div>
       </header>
 
-      {/* Cuerpo dividido optimizado para laptop */}
-      <div className="flex-1">
-        {workspaceSlot ? (
-          workspaceSlot
-        ) : (
-          <div className="grid gap-6 p-4 lg:grid-cols-[1.05fr_0.95fr] lg:p-6">
-            <div className="min-w-0">{theoryContent}</div>
+      {/* Espacio de laboratorio dividido (CodeMirror 6 + Teoría + Consola) */}
+      <CodeWorkspace
+        lesson={lesson}
+        theoryPanel={theoryContent}
+        isAuthenticated={isAuthenticated}
+        predictionUnlocked={predictionSubmitted}
+        diagnostics={diagnostics}
+        consoleModel={consoleModel}
+        onRunCode={onRunCode}
+        onSubmitCode={onSubmitCode}
+        onRequirePrediction={() => {
+          setPrimmStage("predict");
+          setPredictionNotice(true);
+        }}
+      />
 
-            {/* Panel derecho de laboratorio / código equivalente */}
-            <aside className="min-w-0 space-y-4">
-              <div className="sticky top-20 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-                    <Code2 className="h-4 w-4 text-blue-400" aria-hidden="true" />
-                    {lesson.exercise.title}
-                  </span>
-                  <div className="flex gap-1">
-                    {(["python", "java", "csharp"] as const).map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => setPreviewLang(lang)}
-                        className={cn(
-                          "rounded-md px-2.5 py-1 text-[11px] font-medium cursor-pointer",
-                          previewLang === lang
-                            ? "bg-blue-500/20 text-blue-200 ring-1 ring-blue-500/40"
-                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                        )}
-                      >
-                        {lang === "python" ? "Python 3.14" : lang === "java" ? "Java 25" : "C# 14"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-base)] px-4 py-3 text-xs text-[var(--text-secondary)]">
-                  {lesson.exercise.instructions}
-                </div>
-                <pre className="max-h-[55vh] overflow-auto bg-[#0b0d13] p-4 font-mono text-xs leading-6 text-zinc-100">
-                  <code>{lesson.exercise.starterCode[previewLang]}</code>
-                </pre>
-              </div>
-            </aside>
-          </div>
-        )}
-      </div>
-
-      {/* Footer persistente de navegación secuencial (avanzar y retroceder siempre visibles) */}
+      {/* Footer persistente de navegación secuencial */}
       <footer
         data-testid="lesson-nav-footer"
         className="sticky bottom-12 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-4 py-3 backdrop-blur-md lg:bottom-0 lg:px-6"
