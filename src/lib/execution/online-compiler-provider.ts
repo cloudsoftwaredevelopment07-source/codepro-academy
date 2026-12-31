@@ -53,6 +53,28 @@ export class OnlineCompilerProvider implements CodeExecutionProvider {
     const timeoutMs = request.timeoutMs ?? 12_000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
+    const hasMultiFiles = Array.isArray(request.files) && request.files.length > 0;
+    const entryCode = hasMultiFiles
+      ? (request.files?.find((f) => f.path === request.entryFile)?.content ?? request.code)
+      : request.code;
+
+    const requestBody: Record<string, unknown> = {
+      compiler: COMPILER_IDS[request.language],
+      code: entryCode,
+      input: request.stdin ?? "",
+    };
+
+    if (hasMultiFiles && request.files) {
+      requestBody.files = request.files.map((f) => ({
+        name: f.path,
+        path: f.path,
+        content: f.content,
+      }));
+      if (request.entryFile) {
+        requestBody.entry_file = request.entryFile;
+      }
+    }
+
     try {
       const response = await fetch(COMPILER_ENDPOINT, {
         method: "POST",
@@ -60,11 +82,7 @@ export class OnlineCompilerProvider implements CodeExecutionProvider {
           "Content-Type": "application/json",
           Authorization: apiKey,
         },
-        body: JSON.stringify({
-          compiler: COMPILER_IDS[request.language],
-          code: request.code,
-          input: request.stdin ?? "",
-        }),
+        body: JSON.stringify(requestBody),
         signal: controller.signal,
       });
 

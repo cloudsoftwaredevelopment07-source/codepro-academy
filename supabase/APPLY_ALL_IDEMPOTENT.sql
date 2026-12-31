@@ -675,3 +675,100 @@ insert into public.exercise_test_cases (exercise_id, code_id, name, description,
 
 insert into public.badge_templates (slug, name, description, criteria_narrative, level, accent_hex, required_lesson_slugs, alignments) values ('ob3-python-fundamentos', 'Fundamentos de Ingeniería en Python 3.14', 'Acredita dominio de descomposición algorítmica, máquina nocional (Pila/Montón), variables como referencias, control de flujo booleano, funciones puras, colecciones y pruebas unitarias con pytest.', 'Completar satisfactoriamente las lecciones de M0, M1 y M2 con ejercicios prácticos verificados.', 'Fundamentos · PROG N2', '#3B82F6', array['pensamiento-computacional-y-descomposicion', 'la-maquina-nocional-pila-y-monton', 'primer-algoritmo-paso-a-paso-parsons', 'variables-como-etiquetas', 'decisiones-if-elif-else-y-logica-booleana', 'bucles-for-vs-while-subgoal-labeling', 'funciones-return-vs-print-y-alcance', 'listas-y-diccionarios-en-memoria', 'manejo-de-errores-y-pruebas-pytest']::text[], '[{"type":["Alignment"],"targetName":"SFIA 9 — Programming/software development (PROG Nivel 2)","targetUrl":"https://sfia-online.org/en/sfia-9/skills/programming-software-development","targetCode":"PROG-L2","targetFramework":"SFIA 9","targetDescription":"Diseña, codifica, verifica y documenta componentes de software siguiendo estándares de calidad y pruebas."},{"type":["Alignment"],"targetName":"ACM/IEEE CS2023 — Software Development Fundamentals (SDF)","targetUrl":"https://csed.acm.org/","targetCode":"CS2023-SDF","targetFramework":"ACM/IEEE CS2023","targetDescription":"Algoritmos fundamentales, modelos de memoria, estructuras de datos básicas y pruebas."},{"type":["Alignment"],"targetName":"DigComp 3.0 — 3.4 Programming","targetUrl":"https://joint-research-centre.ec.europa.eu/digcomp_en","targetCode":"DigComp-3.4","targetFramework":"DigComp 3.0","targetDescription":"Planifica y desarrolla secuencias de instrucciones comprensibles para resolver problemas computacionales."}]'::jsonb) on conflict (slug) do update set name = excluded.name, description = excluded.description, criteria_narrative = excluded.criteria_narrative, level = excluded.level, accent_hex = excluded.accent_hex, required_lesson_slugs = excluded.required_lesson_slugs, alignments = excluded.alignments;
 insert into public.badge_templates (slug, name, description, criteria_narrative, level, accent_hex, required_lesson_slugs, alignments) values ('ob3-puente-multilenguaje', 'Especialista Puente Multi-Lenguaje: Python → Java 25 & C# 14', 'Certifica transferencia semántica rigurosa entre Python 3.14, Java 25 LTS (JEP 512) y C# 14 (.NET 10), incluyendo dominio de tipos valor/referencia e inmunidad frente a Falsos Amigos.', 'Completar todas las lecciones del Módulo M3 y superar el Laboratorio de Falsos Amigos (FCC).', 'Intermedio · PROG N3', '#10B981', array['python-a-java-25-jep-512', 'python-a-csharp-14-dotnet-10', 'laboratorio-falsos-amigos-fcc']::text[], '[{"type":["Alignment"],"targetName":"SFIA 9 — Programming/software development (PROG Nivel 3)","targetUrl":"https://sfia-online.org/en/sfia-9/skills/programming-software-development","targetCode":"PROG-L3","targetFramework":"SFIA 9","targetDescription":"Aplica tipado estático, transferencia entre ecosistemas y diagnóstico determinista en sistemas multi-lenguaje."},{"type":["Alignment"],"targetName":"ACM/IEEE CS2023 — Programming Languages (PL)","targetUrl":"https://csed.acm.org/","targetCode":"CS2023-PL","targetFramework":"ACM/IEEE CS2023","targetDescription":"Sistemas de tipos estáticos y dinámicos, alcance léxico, semántica de valor y referencia."},{"type":["Alignment"],"targetName":"DigComp 3.0 — 5.1 Solving technical problems","targetUrl":"https://joint-research-centre.ec.europa.eu/digcomp_en","targetCode":"DigComp-5.1","targetFramework":"DigComp 3.0","targetDescription":"Identifica y resuelve fallos técnicos en múltiples entornos de programación."}]'::jsonb) on conflict (slug) do update set name = excluded.name, description = excluded.description, criteria_narrative = excluded.criteria_narrative, level = excluded.level, accent_hex = excluded.accent_hex, required_lesson_slugs = excluded.required_lesson_slugs, alignments = excluded.alignments;
+
+-- >>> supabase/migrations/0005_code_studio_workspaces.sql
+-- 0005: CodePro Studio — Espacios de trabajo y archivos multi-archivo estilo VS Code (100% idempotente)
+
+create table if not exists public.studio_workspaces (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  name text not null,
+  language text not null check (language in ('python', 'java', 'csharp')),
+  entry_file text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.studio_files (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.studio_workspaces (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  path text not null,
+  is_folder boolean not null default false,
+  content text not null default '',
+  updated_at timestamptz not null default now(),
+  unique (workspace_id, path)
+);
+
+create index if not exists studio_workspaces_user_id_idx
+  on public.studio_workspaces (user_id);
+
+create index if not exists studio_files_user_id_idx
+  on public.studio_files (user_id);
+
+create index if not exists studio_files_workspace_path_idx
+  on public.studio_files (workspace_id, path);
+
+alter table public.studio_workspaces enable row level security;
+alter table public.studio_files enable row level security;
+
+revoke all on table public.studio_workspaces, public.studio_files from public, anon, authenticated;
+grant select, insert, update, delete on table public.studio_workspaces, public.studio_files to authenticated;
+
+drop policy if exists studio_workspaces_select_own on public.studio_workspaces;
+create policy studio_workspaces_select_own
+  on public.studio_workspaces
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists studio_workspaces_insert_own on public.studio_workspaces;
+create policy studio_workspaces_insert_own
+  on public.studio_workspaces
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists studio_workspaces_update_own on public.studio_workspaces;
+create policy studio_workspaces_update_own
+  on public.studio_workspaces
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists studio_workspaces_delete_own on public.studio_workspaces;
+create policy studio_workspaces_delete_own
+  on public.studio_workspaces
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists studio_files_select_own on public.studio_files;
+create policy studio_files_select_own
+  on public.studio_files
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists studio_files_insert_own on public.studio_files;
+create policy studio_files_insert_own
+  on public.studio_files
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists studio_files_update_own on public.studio_files;
+create policy studio_files_update_own
+  on public.studio_files
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists studio_files_delete_own on public.studio_files;
+create policy studio_files_delete_own
+  on public.studio_files
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);

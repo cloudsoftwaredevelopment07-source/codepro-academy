@@ -1,8 +1,15 @@
 import type { Language } from "@/content/schemas";
 
+export interface ExecutionFile {
+  path: string;
+  content: string;
+}
+
 export interface ExecutionRequest {
   language: Language;
   code: string;
+  files?: ExecutionFile[];
+  entryFile?: string;
   stdin?: string;
   timeoutMs?: number;
 }

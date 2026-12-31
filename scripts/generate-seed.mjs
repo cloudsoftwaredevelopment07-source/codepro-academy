@@ -123,6 +123,7 @@ try {
     "supabase/migrations/0002_curriculum_glossary.sql",
     "supabase/migrations/0003_exercises_submissions.sql",
     "supabase/migrations/0004_credentials_privacy.sql",
+    "supabase/migrations/0005_code_studio_workspaces.sql",
   ];
 
   const consolidated = [
